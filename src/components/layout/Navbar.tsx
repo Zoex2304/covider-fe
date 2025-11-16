@@ -15,8 +15,8 @@ export default function Navbar() {
   const { theme, setTheme } = useTheme();
 
   return (
-    <div className="border-b bg-card">
-      <div className="flex h-16 items-center px-6">
+    <div className="bg-card border-b">
+      <div className="h-16 flex items-center px-6">
         <div className="ml-auto flex items-center space-x-4">
           {/* Theme Switcher */}
           <DropdownMenu>

@@ -1,5 +1,5 @@
 // ============================================================================
-// FILE: src/services/api/endpoints.ts (COMPLETE VERSION)
+// FILE: src/services/api/endpoints.ts (UPDATED VERSION)
 // ============================================================================
 export const API_ENDPOINTS = {
   // Dashboard
@@ -34,13 +34,23 @@ export const API_ENDPOINTS = {
   DAILY_SUMMARY: '/api/v1/tables/daily-summary',
   COUNTRY_TIMELINE: (country: string) => `/api/v1/tables/country-timeline/${encodeURIComponent(country)}`,
   
-  // Visualizations
+  // Visualizations (PNG Images for Reports)
   TIME_SERIES_CHART: '/api/v1/visualizations/time-series-chart',
   GEOGRAPHICAL_CHART: '/api/v1/visualizations/geographical-chart',
   DASHBOARD_CHART: '/api/v1/visualizations/dashboard',
   TOP_COUNTRIES_CHART: '/api/v1/visualizations/top-countries-chart',
   COMPARISON_CHART: '/api/v1/visualizations/comparison-chart',
   CORRELATION_HEATMAP: '/api/v1/visualizations/correlation-heatmap',
+  
+  // Dynamic Visualization Endpoints with Parameters
+  VISUALIZATION_WITH_PARAMS: (endpoint: string, params?: Record<string, string>) => {
+    const baseUrl = endpoint;
+    if (!params || Object.keys(params).length === 0) {
+      return baseUrl;
+    }
+    const queryString = new URLSearchParams(params).toString();
+    return `${baseUrl}?${queryString}`;
+  },
   
   // Predictions
   COUNTRY_PREDICTION: (country: string) => `/api/v1/predictions/country/${encodeURIComponent(country)}`,
@@ -57,5 +67,8 @@ export const API_ENDPOINTS = {
   CORRELATION_NETWORK: '/api/v1/advanced-analytics/correlation-network',
   LAG_CORRELATION: '/api/v1/advanced-analytics/lag-correlation',
   RESILIENCE: '/api/v1/advanced-analytics/resilience',
+  
+  // Word Cloud (Dynamic)
+  WORDCLOUD: '/api/v1/visualizations/wordcloud',
+  WORDCLOUD_DATA: '/api/v1/statistics/wordcloud-data',
 } as const;
-

@@ -833,7 +833,7 @@ export default function ProcessedDataTable() {
                               width: cell.column.getSize(),
                               minWidth: cell.column.getSize()
                             }}
-                            className="p-1"
+                            className="p-3"
                           >
                             {flexRender(cell.column.columnDef.cell, cell.getContext())}
                           </TableCell>
