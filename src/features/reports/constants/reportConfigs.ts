@@ -34,20 +34,21 @@ export const STATIC_REPORTS: ReadonlyArray<StaticReport> = [
     endpoint: "/api/v1/visualizations/correlation-heatmap",
     type: "static",
   },
-  {
-    id: "comparison-timeline",
-    title: "Comparison Timeline",
-    description: "Country comparison over time",
-    endpoint: "/api/v1/comparisons/timeline-chart",
-    type: "static",
-  },
-  {
-    id: "comparison-composition",
-    title: "Case Composition",
-    description: "Case distribution by type",
-    endpoint: "/api/v1/comparisons/composition-chart",
-    type: "static",
-  },
+  // --- DINONAKTIFKAN KARENA SEHARUSNYA DINAMIS ---
+  // {
+  //   id: "comparison-timeline",
+  //   title: "Comparison Timeline",
+  //   description: "Country comparison over time",
+  //   endpoint: "/api/v1/comparisons/timeline-chart",
+  //   type: "static",
+  // },
+  // {
+  //   id: "comparison-composition",
+  //   title: "Case Composition",
+  //   description: "Case distribution by type",
+  //   endpoint: "/api/v1/comparisons/composition-chart",
+  //   type: "static",
+  // },
 ] as const;
 
 export const DYNAMIC_REPORTS: ReadonlyArray<DynamicReport> = [
@@ -159,6 +160,53 @@ export const DYNAMIC_REPORTS: ReadonlyArray<DynamicReport> = [
         options: [{ value: "chart", label: "Chart Image" }],
         defaultValue: "chart",
         required: true,
+      },
+    ],
+  },
+  // --- DIPINDAHKAN DARI STATIC KE DYNAMIC ---
+  {
+    id: "comparison-timeline",
+    title: "Comparison Timeline",
+    description: "Country comparison over time",
+    baseEndpoint: "/api/v1/comparisons/timeline-chart",
+    type: "dynamic",
+    paramConfigs: [
+      {
+        key: "countries",
+        label: "Countries (comma-separated)",
+        type: "input",
+        defaultValue: "US,UK,India",
+        required: true,
+      },
+      {
+        key: "metric",
+        label: "Metric",
+        type: "select",
+        options: [
+          { value: "Confirmed", label: "Confirmed Cases" },
+          { value: "Deaths", label: "Deaths" },
+          { value: "Recovered", label: "Recovered" },
+        ],
+        defaultValue: "Confirmed",
+        required: true,
+      },
+    ],
+  },
+  {
+    id: "comparison-composition",
+    title: "Case Composition",
+    description: "Case distribution by type",
+    baseEndpoint: "/api/v1/comparisons/composition-chart",
+    type: "dynamic",
+    paramConfigs: [
+      {
+        key: "n",
+        label: "Number of Countries",
+        type: "number",
+        defaultValue: "15",
+        required: false,
+        min: 5,
+        max: 30,
       },
     ],
   },

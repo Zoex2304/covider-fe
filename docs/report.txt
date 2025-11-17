@@ -1,0 +1,2669 @@
+﻿================================================================================
+                        CODE COLLECTION REPORT
+================================================================================
+Generated Time    : 2025-11-17 16:10:12
+Technology Stack  : all
+Target Path       : src/features/reports
+Config Bypass     : False
+Total Files       : 16
+Output Location   : D:\covider-fe\docs\collection_all_src_features_reports_20251117_161012.txt
+================================================================================
+================================================================================
+FILE: D:\covider-fe\src\features\reports\ReportsPage.tsx
+RELATIVE PATH: src\features\reports\ReportsPage.tsx
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/ReportsPage.tsx
+// ============================================================================
+import { useState } from 'react';
+import { toast } from 'sonner';
+import PageHeader from '@/components/layout/PageHeader';
+import LoadingOverlay from '@/components/feedback/LoadingOverlay';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Image, Download, Settings, Loader2 } from 'lucide-react';
+import ImageModal from './components/ImageModal';
+import DynamicReportModal from './components/DynamicReportModal';
+import { useReports, useReportManager } from './hooks/useReports';
+import { reportService } from './services/reportService';
+import type { StaticReport, DynamicReport, ReportParams } from './types';
+
+export default function ReportsPage() {
+  const [dynamicModalOpen, setDynamicModalOpen] = useState(false);
+  const [selectedDynamicReport, setSelectedDynamicReport] = useState<DynamicReport | null>(null);
+  const [downloadingReportId, setDownloadingReportId] = useState<string | null>(null);
+
+  const { staticReports, dynamicReports } = useReports();
+  const { selectedImage, modalOpen, viewReport, closeModal, isViewing } = useReportManager();
+
+  const handleViewStaticReport = async (report: StaticReport) => {
+    try {
+      const endpointData = reportService.prepareStaticEndpoint(report);
+      const result = await viewReport(endpointData, report);
+
+      if (!result.success) {
+        toast.error(`Failed to load report: ${result.error}`);
+      }
+    } catch (error) {
+      toast.error('An error occurred while viewing the report');
+    }
+  };
+
+  const handleDownloadStaticReport = async (report: StaticReport) => {
+    setDownloadingReportId(report.id);
+    try {
+      const endpointData = reportService.prepareStaticEndpoint(report);
+      const result = await reportService.downloadReport(endpointData);
+
+      if (result.success) {
+        toast.success(`Downloaded ${result.filename}`);
+      } else {
+        toast.error(`Download failed: ${result.error}`);
+      }
+    } catch (error) {
+      toast.error('An error occurred while downloading the report');
+    } finally {
+      setDownloadingReportId(null);
+    }
+  };
+
+  const handleViewDynamicReport = (report: DynamicReport) => {
+    setSelectedDynamicReport(report);
+    setDynamicModalOpen(true);
+  };
+
+  const handleDynamicReportAction = async (
+    report: DynamicReport,
+    params: ReportParams,
+    action: 'view' | 'download'
+  ) => {
+    if (action === 'download') {
+      setDownloadingReportId(report.id);
+    }
+
+    try {
+      const endpointData = reportService.prepareDynamicEndpoint(report, params);
+
+      if (action === 'view') {
+        const result = await viewReport(endpointData, report);
+        if (!result.success) {
+          toast.error(`Failed to load report: ${result.error}`);
+        }
+      } else {
+        const result = await reportService.downloadReport(endpointData);
+        if (result.success) {
+          toast.success(`Downloaded ${result.filename}`);
+        } else {
+          toast.error(`Download failed: ${result.error}`);
+        }
+      }
+
+      setDynamicModalOpen(false);
+    } catch (error) {
+      toast.error(`Failed to ${action} report`);
+    } finally {
+      if (action === 'download') {
+        setDownloadingReportId(null);
+      }
+    }
+  };
+
+  return (
+    <>
+      <div className="space-y-6">
+        <PageHeader
+          title="Reports"
+          description="Backend-generated visualization reports and images"
+        />
+
+        {/* Static Reports Section */}
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold">Static Reports</h2>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {staticReports.map((report) => {
+              const isDownloading = downloadingReportId === report.id;
+              
+              return (
+                <Card key={report.id}>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Image className="h-5 w-5" />
+                      {report.title}
+                    </CardTitle>
+                    <CardDescription>{report.description}</CardDescription>
+                  </CardHeader>
+
+                  <CardContent>
+                    <div className="flex gap-2">
+                      <Button
+                        className="flex-1"
+                        onClick={() => handleViewStaticReport(report)}
+                        disabled={isDownloading}
+                      >
+                        View Image
+                      </Button>
+
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => handleDownloadStaticReport(report)}
+                        disabled={isDownloading}
+                      >
+                        {isDownloading ? (
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                        ) : (
+                          <Download className="h-4 w-4" />
+                        )}
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Dynamic Reports Section */}
+        <section className="space-y-4">
+          <h2 className="text-2xl font-semibold">Dynamic Reports</h2>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {dynamicReports.map((report) => {
+              const isDownloading = downloadingReportId === report.id;
+              
+              return (
+                <Card key={report.id}>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <Settings className="h-5 w-5" />
+                      {report.title}
+                    </CardTitle>
+                    <CardDescription>{report.description}</CardDescription>
+                  </CardHeader>
+
+                  <CardContent>
+                    <div className="flex gap-2">
+                      <Button
+                        className="flex-1"
+                        onClick={() => handleViewDynamicReport(report)}
+                        disabled={isDownloading}
+                      >
+                        Configure & View
+                      </Button>
+
+                      <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={() => handleViewDynamicReport(report)}
+                        disabled={isDownloading}
+                      >
+                        <Settings className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              );
+            })}
+          </div>
+        </section>
+      </div>
+
+      {/* Loading Overlay - Shows when viewing report */}
+      <LoadingOverlay
+        isLoading={isViewing}
+        text="Loading report image..."
+        size="lg"
+      />
+
+      {/* Modals */}
+      <ImageModal
+        open={modalOpen}
+        onOpenChange={closeModal}
+        imageUrl={selectedImage || ''}
+      />
+
+      <DynamicReportModal
+        open={dynamicModalOpen}
+        onOpenChange={setDynamicModalOpen}
+        report={selectedDynamicReport}
+        onGenerate={handleDynamicReportAction}
+      />
+    </>
+  );
+}
+================================================================================
+FILE: D:\covider-fe\src\features\reports\components\CustomAlert.tsx
+RELATIVE PATH: src\features\reports\components\CustomAlert.tsx
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/components/CustomAlert.tsx
+// Custom Alert component with proper icon positioning
+// ============================================================================
+
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { AlertCircle, CheckCircle2, Info, Loader2 } from "lucide-react";
+
+interface CustomAlertProps {
+  variant?: "default" | "success" | "error" | "info" | "loading";
+  children: React.ReactNode;
+  className?: string;
+}
+
+export function CustomAlert({
+  variant = "default",
+  children,
+  className,
+}: CustomAlertProps) {
+  const variantStyles = {
+    default:
+      "border-gray-200 bg-gray-50 dark:bg-gray-950/20 dark:border-gray-800",
+    success:
+      "border-green-200 bg-green-50 dark:bg-green-950/20 dark:border-green-800",
+    error: "border-red-200 bg-red-50 dark:bg-red-950/20 dark:border-red-800",
+    info: "border-blue-200 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-800",
+    loading:
+      "border-blue-200 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-800",
+  };
+
+  const iconStyles = {
+    default: "text-gray-600 dark:text-gray-400",
+    success: "text-green-600 dark:text-green-400",
+    error: "text-red-600 dark:text-red-400",
+    info: "text-blue-600 dark:text-blue-400",
+    loading: "text-blue-600 dark:text-blue-400",
+  };
+
+  const Icon = {
+    default: Info,
+    success: CheckCircle2,
+    error: AlertCircle,
+    info: Info,
+    loading: Loader2,
+  }[variant];
+
+  return (
+    <div
+      className={cn(
+        "relative w-full rounded-lg border p-4",
+        variantStyles[variant],
+        className
+      )}
+    >
+      <div className="flex gap-3">
+        <Icon
+          className={cn(
+            "h-5 w-5 flex-shrink-0 mt-0.5",
+            iconStyles[variant],
+            variant === "loading" && "animate-spin"
+          )}
+        />
+        <div className="flex-1 space-y-1">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+interface CustomAlertDescriptionProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+export function CustomAlertDescription({
+  children,
+  className,
+}: CustomAlertDescriptionProps) {
+  return <div className={cn("text-sm", className)}>{children}</div>;
+}
+
+================================================================================
+FILE: D:\covider-fe\src\features\reports\components\DataAvailabilityAlert.tsx
+RELATIVE PATH: src\features\reports\components\DataAvailabilityAlert.tsx
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/components/DataAvailabilityAlert.tsx
+// ============================================================================
+
+import { CustomAlert, CustomAlertDescription } from './CustomAlert';
+
+interface DataAvailabilityAlertProps {
+  reportId: string;
+}
+
+export default function DataAvailabilityAlert({ reportId }: DataAvailabilityAlertProps) {
+  // Define data availability info for different reports
+  const dataInfo: Record<string, { dateRange: string; note: string }> = {
+    wordcloud: {
+      dateRange: 'January 22, 2020 - December 31, 2020',
+      note: 'Word cloud requires data from the specified date. Please select a date within the available range.',
+    },
+    'epidemic-waves': {
+      dateRange: 'January 22, 2020 - December 31, 2020',
+      note: 'Epidemic wave analysis requires historical data. Ensure the country has sufficient data points.',
+    },
+    anomalies: {
+      dateRange: 'Full dataset available',
+      note: 'Anomaly detection analyzes the entire dataset to identify unusual patterns.',
+    },
+    clustering: {
+      dateRange: 'Full dataset available',
+      note: 'Clustering analysis uses aggregated data from the entire time period.',
+    },
+  };
+
+  const info = dataInfo[reportId];
+
+  if (!info) return null;
+
+  return (
+    <CustomAlert variant="info">
+      <CustomAlertDescription>
+        <div className="space-y-1">
+          <p className="font-semibold">Data Availability:</p>
+          <p className="text-xs opacity-90">{info.dateRange}</p>
+          <p className="text-xs mt-2 opacity-90">{info.note}</p>
+        </div>
+      </CustomAlertDescription>
+    </CustomAlert>
+  );
+}
+================================================================================
+FILE: D:\covider-fe\src\features\reports\components\DownloadButton.tsx
+RELATIVE PATH: src\features\reports\components\DownloadButton.tsx
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/components/DownloadButton.tsx
+// ============================================================================
+import { Button } from "@/components/ui/button";
+import { Download, Loader2 } from "lucide-react";
+import { useState } from "react";
+import { useToast } from "@/components/ui/use-toast";
+
+interface DownloadButtonProps {
+  url: string;
+  filename: string;
+  variant?: "default" | "outline" | "ghost";
+  size?: "default" | "sm" | "lg" | "icon";
+  children?: React.ReactNode;
+}
+
+export default function DownloadButton({
+  url,
+  filename,
+  variant = "outline",
+  size = "default",
+  children,
+}: DownloadButtonProps) {
+  const [isDownloading, setIsDownloading] = useState(false);
+  const { toast } = useToast();
+
+  const handleDownload = async () => {
+    setIsDownloading(true);
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Download failed");
+
+      const blob = await response.blob();
+      const downloadUrl = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(downloadUrl);
+
+      toast({
+        title: "Download Complete",
+        description: `${filename} has been downloaded successfully.`,
+      });
+    } catch (error) {
+      console.error("Download error:", error);
+      toast({
+        title: "Download Failed",
+        description: "Unable to download the file. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  return (
+    <Button
+      variant={variant}
+      size={size}
+      onClick={handleDownload}
+      disabled={isDownloading}
+    >
+      {isDownloading ? (
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+      ) : (
+        <Download className="mr-2 h-4 w-4" />
+      )}
+      {children || "Download"}
+    </Button>
+  );
+}
+
+================================================================================
+FILE: D:\covider-fe\src\features\reports\components\DynamicReportModal.tsx
+RELATIVE PATH: src\features\reports\components\DynamicReportModal.tsx
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/components/DynamicReportModal.tsx
+// ============================================================================
+import { useEffect, useState } from 'react';
+import BaseModal from '@/components/modals/BaseModal';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import { Download, Eye, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { CustomAlert, CustomAlertDescription } from './CustomAlert';
+import { useDynamicReportParams } from '../hooks/useReports';
+import DataAvailabilityAlert from './DataAvailabilityAlert';
+import type { DynamicReport, ReportParams } from '../types';
+
+interface DynamicReportModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  report: DynamicReport | null;
+  onGenerate: (
+    report: DynamicReport,
+    params: ReportParams,
+    action: 'view' | 'download'
+  ) => Promise<void>;
+}
+
+export default function DynamicReportModal({
+  open,
+  onOpenChange,
+  report,
+  onGenerate,
+}: DynamicReportModalProps) {
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [currentAction, setCurrentAction] = useState<'view' | 'download' | null>(null);
+
+  const {
+    params,
+    validationErrors,
+    isValid,
+    initializeParams,
+    updateParam,
+    resetParams,
+  } = useDynamicReportParams(report);
+
+  // Initialize params when modal opens
+  useEffect(() => {
+    if (open && report) {
+      initializeParams();
+      setIsProcessing(false);
+      setCurrentAction(null);
+    } else {
+      resetParams();
+    }
+  }, [open, report, initializeParams, resetParams]);
+
+  const handleView = async () => {
+    if (report && isValid && !isProcessing) {
+      setIsProcessing(true);
+      setCurrentAction('view');
+      try {
+        await onGenerate(report, params, 'view');
+      } finally {
+        setIsProcessing(false);
+        setCurrentAction(null);
+      }
+    }
+  };
+
+  const handleDownload = async () => {
+    if (report && isValid && !isProcessing) {
+      setIsProcessing(true);
+      setCurrentAction('download');
+      try {
+        await onGenerate(report, params, 'download');
+      } finally {
+        setIsProcessing(false);
+        setCurrentAction(null);
+      }
+    }
+  };
+
+  const handleDownloadWithTimestamp = async () => {
+    if (report && isValid && !isProcessing) {
+      setIsProcessing(true);
+      setCurrentAction('download');
+      try {
+        const timestampedParams: ReportParams = {
+          ...params,
+          timestamp: new Date().toISOString(),
+        };
+        await onGenerate(report, timestampedParams, 'download');
+      } finally {
+        setIsProcessing(false);
+        setCurrentAction(null);
+      }
+    }
+  };
+
+  if (!report) return null;
+
+  const isViewProcessing = isProcessing && currentAction === 'view';
+  const isDownloadProcessing = isProcessing && currentAction === 'download';
+
+  return (
+    <BaseModal
+      open={open}
+      onOpenChange={(newOpen) => {
+        if (!isProcessing) {
+          onOpenChange(newOpen);
+        }
+      }}
+      title={report.title}
+      size="md"
+      description={report.description}
+    >
+      <div className="space-y-6">
+        {/* Data Availability Info */}
+        <DataAvailabilityAlert reportId={report.id} />
+
+        {/* Parameter Inputs */}
+        <div className="space-y-4">
+          <h3 className="font-medium text-sm">Report Parameters</h3>
+
+          {report.paramConfigs.map((config) => (
+            <div key={config.key} className="space-y-2">
+              <Label htmlFor={config.key} className="flex items-center gap-2">
+                {config.label}
+                {config.required && (
+                  <span className="text-red-500 text-xs">*</span>
+                )}
+              </Label>
+
+              {config.type === 'select' ? (
+                <Select
+                  value={params[config.key] || ''}
+                  onValueChange={(value) => updateParam(config.key, value)}
+                  disabled={isProcessing}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder={`Select ${config.label}`} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {config.options?.map((option) => (
+                      <SelectItem key={option.value} value={option.value}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : config.type === 'date' ? (
+                <>
+                  <Input
+                    id={config.key}
+                    type="date"
+                    value={params[config.key] || ''}
+                    onChange={(e) => updateParam(config.key, e.target.value)}
+                    required={config.required}
+                    disabled={isProcessing}
+                    max="2020-12-31"
+                    min="2020-01-22"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Data available: Jan 22, 2020 - Dec 31, 2020
+                  </p>
+                </>
+              ) : config.type === 'number' ? (
+                <Input
+                  id={config.key}
+                  type="number"
+                  value={params[config.key] || ''}
+                  onChange={(e) => updateParam(config.key, e.target.value)}
+                  min={config.min}
+                  max={config.max}
+                  required={config.required}
+                  placeholder={`Enter ${config.label}`}
+                  disabled={isProcessing}
+                />
+              ) : (
+                <Input
+                  id={config.key}
+                  type="text"
+                  value={params[config.key] || ''}
+                  onChange={(e) => updateParam(config.key, e.target.value)}
+                  required={config.required}
+                  placeholder={`Enter ${config.label}`}
+                  disabled={isProcessing}
+                />
+              )}
+
+              {config.defaultValue && (
+                <p className="text-xs text-muted-foreground">
+                  Default: {config.defaultValue}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Validation Errors */}
+        {validationErrors.length > 0 && (
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <AlertDescription>
+              <ul className="list-disc list-inside space-y-1">
+                {validationErrors.map((error, index) => (
+                  <li key={index} className="text-sm">
+                    {error}
+                  </li>
+                ))}
+              </ul>
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* Validation Success */}
+        {isValid && validationErrors.length === 0 && !isProcessing && (
+          <Alert variant="default" className="border-green-200 bg-green-50 dark:bg-green-950/20 dark:border-green-800">
+            <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-500 shrink-0" />
+            <AlertDescription className="text-green-800 dark:text-green-300">
+              All parameters are valid. You can now generate the report.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* Processing Alert */}
+        {isProcessing && (
+          <Alert className="border-blue-200 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-800">
+            <Loader2 className="h-4 w-4 text-blue-600 dark:text-blue-400 animate-spin shrink-0" />
+            <AlertDescription className="text-blue-800 dark:text-blue-300">
+              {currentAction === 'view' 
+                ? 'Loading report preview...' 
+                : 'Preparing download...'}
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {/* Current Parameters Summary */}
+        {isValid && Object.keys(params).length > 0 && !isProcessing && (
+          <div className="p-3 bg-muted rounded-lg">
+            <h4 className="font-medium text-sm mb-2">Current Configuration:</h4>
+            <div className="grid grid-cols-2 gap-2 text-xs">
+              {Object.entries(params).map(([key, value]) => (
+                <div key={key} className="flex justify-between">
+                  <span className="text-muted-foreground">{key}:</span>
+                  <span className="font-medium">{value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Action Buttons */}
+        <div className="flex flex-col gap-2 pt-2">
+          <div className="flex gap-2">
+            <Button
+              className="flex-1"
+              onClick={handleView}
+              disabled={!isValid || isProcessing}
+              size="lg"
+            >
+              {isViewProcessing ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Loading...
+                </>
+              ) : (
+                <>
+                  <Eye className="mr-2 h-4 w-4" />
+                  View Report
+                </>
+              )}
+            </Button>
+
+            <Button
+              variant="outline"
+              onClick={handleDownload}
+              disabled={!isValid || isProcessing}
+              size="lg"
+            >
+              {isDownloadProcessing ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Download className="h-4 w-4" />
+              )}
+            </Button>
+          </div>
+
+          <Button
+            variant="secondary"
+            onClick={handleDownloadWithTimestamp}
+            disabled={!isValid || isProcessing}
+            size="sm"
+          >
+            {isDownloadProcessing ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Downloading...
+              </>
+            ) : (
+              <>
+                <Download className="mr-2 h-4 w-4" />
+                Download with Timestamp
+              </>
+            )}
+          </Button>
+        </div>
+
+        {/* Help Text */}
+        <div className="text-xs text-muted-foreground border-t pt-3">
+          <p>
+            <strong>View:</strong> Opens the report in a modal for preview.
+          </p>
+          <p>
+            <strong>Download:</strong> Downloads the report immediately.
+          </p>
+          <p>
+            <strong>Download with Timestamp:</strong> Includes timestamp in
+            filename for unique identification.
+          </p>
+        </div>
+      </div>
+    </BaseModal>
+  );
+}
+================================================================================
+FILE: D:\covider-fe\src\features\reports\components\ImageModal.tsx
+RELATIVE PATH: src\features\reports\components\ImageModal.tsx
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/components/ImageModal.tsx
+// ============================================================================
+import BaseModal from "@/components/modals/BaseModal";
+import LoadingSpinner from "@/components/feedback/LoadingSpinner";
+import { useState } from "react";
+
+interface ImageModalProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  imageUrl: string;
+}
+
+export default function ImageModal({
+  open,
+  onOpenChange,
+  imageUrl,
+}: ImageModalProps) {
+  const [loading, setLoading] = useState(true);
+
+  return (
+    <BaseModal
+      open={open}
+      onOpenChange={onOpenChange}
+      title="Report Visualization"
+      size="xl"
+    >
+      <div className="relative">
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <LoadingSpinner text="Loading image..." />
+          </div>
+        )}
+        <img
+          src={imageUrl}
+          alt="Report visualization"
+          className="w-full h-auto rounded-lg"
+          onLoad={() => setLoading(false)}
+          onError={() => setLoading(false)}
+        />
+      </div>
+    </BaseModal>
+  );
+}
+
+================================================================================
+FILE: D:\covider-fe\src\features\reports\components\ReportGallery.tsx
+RELATIVE PATH: src\features\reports\components\ReportGallery.tsx
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/components/ReportGallery.tsx
+// ============================================================================
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Image, Download, Eye } from "lucide-react";
+
+interface ReportItem {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  thumbnailUrl?: string;
+}
+
+interface ReportGalleryProps {
+  reports: ReportItem[];
+  onView: (imageUrl: string) => void;
+  onDownload: (imageUrl: string, filename: string) => void;
+}
+
+export default function ReportGallery({
+  reports,
+  onView,
+  onDownload,
+}: ReportGalleryProps) {
+  return (
+    <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {reports.map((report) => (
+        <Card key={report.id} className="overflow-hidden">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-lg">
+              <Image className="h-5 w-5" />
+              {report.title}
+            </CardTitle>
+            <CardDescription>{report.description}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Thumbnail Preview */}
+            <div
+              className="aspect-video bg-muted rounded-lg overflow-hidden cursor-pointer hover:opacity-80 transition-opacity"
+              onClick={() => onView(report.imageUrl)}
+            >
+              {report.thumbnailUrl ? (
+                <img
+                  src={report.thumbnailUrl}
+                  alt={report.title}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                <div className="w-full h-full flex items-center justify-center">
+                  <Image className="h-12 w-12 text-muted-foreground" />
+                </div>
+              )}
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex gap-2">
+              <Button
+                variant="default"
+                className="flex-1"
+                onClick={() => onView(report.imageUrl)}
+              >
+                <Eye className="mr-2 h-4 w-4" />
+                View
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={() => onDownload(report.imageUrl, `${report.id}.png`)}
+              >
+                <Download className="h-4 w-4" />
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+================================================================================
+FILE: D:\covider-fe\src\features\reports\constants\reportConfigs.ts
+RELATIVE PATH: src\features\reports\constants\reportConfigs.ts
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/constants/reportConfigs.ts
+// Centralized report configurations
+// ============================================================================
+
+import type { StaticReport, DynamicReport } from "../types";
+
+export const STATIC_REPORTS: ReadonlyArray<StaticReport> = [
+  {
+    id: "time-series",
+    title: "Time Series Report",
+    description: "Global timeline visualization",
+    endpoint: "/api/v1/visualizations/time-series-chart",
+    type: "static",
+  },
+  {
+    id: "geographical",
+    title: "Geographical Report",
+    description: "Top countries by cases",
+    endpoint: "/api/v1/visualizations/geographical-chart",
+    type: "static",
+  },
+  {
+    id: "dashboard",
+    title: "Dashboard Report",
+    description: "Comprehensive overview",
+    endpoint: "/api/v1/visualizations/dashboard",
+    type: "static",
+  },
+  {
+    id: "correlation",
+    title: "Correlation Heatmap",
+    description: "Metric correlations",
+    endpoint: "/api/v1/visualizations/correlation-heatmap",
+    type: "static",
+  },
+  {
+    id: "comparison-timeline",
+    title: "Comparison Timeline",
+    description: "Country comparison over time",
+    endpoint: "/api/v1/comparisons/timeline-chart",
+    type: "static",
+  },
+  {
+    id: "comparison-composition",
+    title: "Case Composition",
+    description: "Case distribution by type",
+    endpoint: "/api/v1/comparisons/composition-chart",
+    type: "static",
+  },
+] as const;
+
+export const DYNAMIC_REPORTS: ReadonlyArray<DynamicReport> = [
+  {
+    id: "wordcloud",
+    title: "Word Cloud",
+    description: "Dynamic word cloud visualization",
+    baseEndpoint: "/api/v1/visualizations/wordcloud",
+    type: "dynamic",
+    paramConfigs: [
+      {
+        key: "date",
+        label: "Date",
+        type: "date",
+        defaultValue: "2020-07-01", // Use date that has data
+        required: true,
+      },
+      {
+        key: "metric",
+        label: "Metric",
+        type: "select",
+        options: [
+          { value: "Confirmed", label: "Confirmed Cases" },
+          { value: "Deaths", label: "Deaths" },
+          { value: "Recovered", label: "Recovered" },
+          { value: "Active", label: "Active Cases" },
+        ],
+        defaultValue: "Confirmed",
+        required: true,
+      },
+    ],
+  },
+  {
+    id: "anomalies",
+    title: "Anomaly Detection",
+    description: "Detect anomalies in COVID-19 data",
+    baseEndpoint: "/api/v1/advanced-analytics/anomalies",
+    type: "dynamic",
+    paramConfigs: [
+      {
+        key: "metric",
+        label: "Metric",
+        type: "select",
+        options: [
+          { value: "Confirmed", label: "Confirmed Cases" },
+          { value: "Deaths", label: "Deaths" },
+          { value: "Recovered", label: "Recovered" },
+        ],
+        defaultValue: "Confirmed",
+        required: true,
+      },
+      {
+        key: "format",
+        label: "Output Format",
+        type: "select",
+        options: [{ value: "chart", label: "Chart Image" }],
+        defaultValue: "chart",
+        required: true,
+      },
+    ],
+  },
+  {
+    id: "clustering",
+    title: "Country Clustering",
+    description: "Cluster countries by COVID-19 patterns",
+    baseEndpoint: "/api/v1/advanced-analytics/clustering",
+    type: "dynamic",
+    paramConfigs: [
+      {
+        key: "n_clusters",
+        label: "Number of Clusters",
+        type: "select",
+        options: [
+          { value: "3", label: "3 Clusters" },
+          { value: "5", label: "5 Clusters" },
+          { value: "7", label: "7 Clusters" },
+        ],
+        defaultValue: "5",
+        required: true,
+      },
+      {
+        key: "format",
+        label: "Output Format",
+        type: "select",
+        options: [{ value: "chart", label: "Chart Image" }],
+        defaultValue: "chart",
+        required: true,
+      },
+    ],
+  },
+  {
+    id: "epidemic-waves",
+    title: "Epidemic Waves",
+    description: "Identify epidemic waves for a country",
+    baseEndpoint: "/api/v1/advanced-analytics/epidemic-waves/{country}",
+    type: "dynamic",
+    paramConfigs: [
+      {
+        key: "country",
+        label: "Country",
+        type: "input",
+        defaultValue: "US",
+        required: true,
+      },
+      {
+        key: "format",
+        label: "Output Format",
+        type: "select",
+        options: [{ value: "chart", label: "Chart Image" }],
+        defaultValue: "chart",
+        required: true,
+      },
+    ],
+  },
+] as const;
+
+export const API_TIMEOUT = 30000; // 30 seconds
+export const DOWNLOAD_DELAY = 500; // Delay between batch downloads
+export const BLOB_CLEANUP_DELAY = 1000; // Delay before cleaning up blob URLs
+
+================================================================================
+FILE: D:\covider-fe\src\features\reports\hooks\useReports.ts
+RELATIVE PATH: src\features\reports\hooks\useReports.ts
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/hooks/useReports.ts
+// React hooks for report operations
+// ============================================================================
+
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState, useCallback, useMemo } from 'react';
+import { reportService } from '../services/reportService';
+import type {
+  Report,
+  StaticReport,
+  DynamicReport,
+  ReportParams,
+  ReportEndpointData,
+  ValidationResult,
+} from '../types';
+import { isDynamicReport } from '../types';
+
+// ===== Query Keys =====
+const QUERY_KEYS = {
+  reports: ['reports'] as const,
+  staticReports: ['reports', 'static'] as const,
+  dynamicReports: ['reports', 'dynamic'] as const,
+  reportById: (id: string) => ['reports', id] as const,
+  reportImage: (url: string, params: ReportParams) =>
+    ['reports', 'image', url, params] as const,
+};
+
+// ===== Main Reports Hook =====
+export function useReports() {
+  const staticReports = useMemo(
+    () => reportService.getStaticReports(),
+    []
+  );
+
+  const dynamicReports = useMemo(
+    () => reportService.getDynamicReports(),
+    []
+  );
+
+  const allReports = useMemo(
+    () => reportService.getAllReports(),
+    []
+  );
+
+  return {
+    staticReports,
+    dynamicReports,
+    allReports,
+    isLoading: false,
+  };
+}
+
+// ===== Report by ID Hook =====
+export function useReportById(id: string) {
+  const report = useMemo(
+    () => reportService.findReportById(id),
+    [id]
+  );
+
+  return {
+    report,
+    isStatic: report ? !isDynamicReport(report) : false,
+    isDynamic: report ? isDynamicReport(report) : false,
+    exists: !!report,
+  };
+}
+
+// ===== Report Operations Hook =====
+export function useReportOperations() {
+  const queryClient = useQueryClient();
+
+  const viewMutation = useMutation({
+    mutationFn: (endpointData: ReportEndpointData) =>
+      reportService.viewReport(endpointData),
+    onSuccess: (result, endpointData) => {
+      if (result.success && result.imageUrl) {
+        queryClient.setQueryData(
+          QUERY_KEYS.reportImage(endpointData.url, endpointData.params),
+          result.imageUrl
+        );
+      }
+    },
+  });
+
+  const downloadMutation = useMutation({
+    mutationFn: (endpointData: ReportEndpointData) =>
+      reportService.downloadReport(endpointData),
+  });
+
+  const downloadMultipleMutation = useMutation({
+    mutationFn: (reports: Array<{ report: Report; params?: ReportParams }>) =>
+      reportService.downloadMultipleReports(reports),
+  });
+
+  return {
+    viewReport: viewMutation.mutateAsync,
+    downloadReport: downloadMutation.mutateAsync,
+    downloadMultiple: downloadMultipleMutation.mutateAsync,
+    isViewing: viewMutation.isPending,
+    isDownloading: downloadMutation.isPending,
+    isDownloadingMultiple: downloadMultipleMutation.isPending,
+    viewError: viewMutation.error,
+    downloadError: downloadMutation.error,
+  };
+}
+
+// ===== Report Manager Hook =====
+export function useReportManager() {
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [activeReport, setActiveReport] = useState<Report | null>(null);
+
+  const { viewReport, isViewing, viewError } = useReportOperations();
+
+  const viewReportImage = useCallback(
+    async (endpointData: ReportEndpointData, report?: Report) => {
+      const result = await viewReport(endpointData);
+
+      if (result.success && result.imageUrl) {
+        setSelectedImage(result.imageUrl);
+        setActiveReport(report || null);
+        setModalOpen(true);
+      }
+
+      return result;
+    },
+    [viewReport]
+  );
+
+  const closeModal = useCallback(() => {
+    if (selectedImage) {
+      reportService.cleanupBlobUrl(selectedImage);
+    }
+    setModalOpen(false);
+    setSelectedImage(null);
+    setActiveReport(null);
+  }, [selectedImage]);
+
+  return {
+    selectedImage,
+    modalOpen,
+    activeReport,
+    isViewing,
+    viewError,
+    viewReport: viewReportImage,
+    closeModal,
+  };
+}
+
+// ===== Dynamic Report Params Hook =====
+export function useDynamicReportParams(report: DynamicReport | null) {
+  const [params, setParams] = useState<ReportParams>({});
+  const [validationErrors, setValidationErrors] = useState<readonly string[]>(
+    []
+  );
+
+  const initializeParams = useCallback(() => {
+    if (report) {
+      const defaultParams = reportService.getDefaultParams(report);
+      setParams(defaultParams);
+      validateCurrentParams(report, defaultParams);
+    }
+  }, [report]);
+
+  const validateCurrentParams = useCallback(
+    (report: DynamicReport, paramsToValidate: ReportParams) => {
+      const validation = reportService.validateDynamicParams(
+        report,
+        paramsToValidate
+      );
+      setValidationErrors(validation.errors);
+      return validation;
+    },
+    []
+  );
+
+  const updateParam = useCallback(
+    (key: string, value: string) => {
+      const newParams = { ...params, [key]: value };
+      setParams(newParams);
+
+      if (report) {
+        validateCurrentParams(report, newParams);
+      }
+    },
+    [params, report, validateCurrentParams]
+  );
+
+  const isValid = useMemo(() => {
+    if (!report) return false;
+    const validation = validateCurrentParams(report, params);
+    return validation.isValid;
+  }, [report, params, validateCurrentParams]);
+
+  const resetParams = useCallback(() => {
+    setParams({});
+    setValidationErrors([]);
+  }, []);
+
+  return {
+    params,
+    validationErrors,
+    isValid,
+    initializeParams,
+    updateParam,
+    resetParams,
+  };
+}
+
+// ===== Quick Operations Hooks =====
+export function useQuickReportView() {
+  const mutation = useMutation({
+    mutationFn: ({
+      reportId,
+      params,
+    }: {
+      reportId: string;
+      params?: ReportParams;
+    }) => reportService.quickViewStaticReport(reportId, params),
+  });
+
+  return {
+    viewReport: mutation.mutateAsync,
+    isViewing: mutation.isPending,
+    error: mutation.error,
+  };
+}
+
+export function useQuickReportDownload() {
+  const mutation = useMutation({
+    mutationFn: ({
+      reportId,
+      params,
+    }: {
+      reportId: string;
+      params?: ReportParams;
+    }) => reportService.quickDownloadStaticReport(reportId, params),
+  });
+
+  return {
+    downloadReport: mutation.mutateAsync,
+    isDownloading: mutation.isPending,
+    error: mutation.error,
+  };
+}
+================================================================================
+FILE: D:\covider-fe\src\features\reports\repositories\reportRepository.ts
+RELATIVE PATH: src\features\reports\repositories\reportRepository.ts
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/repositories/reportRepository.ts
+// Data access layer for reports
+// ============================================================================
+
+import { STATIC_REPORTS, DYNAMIC_REPORTS } from "../constants/reportConfigs";
+import type { Report, StaticReport, DynamicReport } from "../types";
+
+export class ReportRepository {
+  /**
+   * Get all static reports
+   */
+  getStaticReports(): ReadonlyArray<StaticReport> {
+    return STATIC_REPORTS;
+  }
+
+  /**
+   * Get all dynamic reports
+   */
+  getDynamicReports(): ReadonlyArray<DynamicReport> {
+    return DYNAMIC_REPORTS;
+  }
+
+  /**
+   * Get all reports (static and dynamic)
+   */
+  getAllReports(): ReadonlyArray<Report> {
+    return [...STATIC_REPORTS, ...DYNAMIC_REPORTS];
+  }
+
+  /**
+   * Find report by ID
+   */
+  findById(id: string): Report | undefined {
+    return this.getAllReports().find((report) => report.id === id);
+  }
+
+  /**
+   * Find static report by ID
+   */
+  findStaticById(id: string): StaticReport | undefined {
+    return STATIC_REPORTS.find((report) => report.id === id);
+  }
+
+  /**
+   * Find dynamic report by ID
+   */
+  findDynamicById(id: string): DynamicReport | undefined {
+    return DYNAMIC_REPORTS.find((report) => report.id === id);
+  }
+
+  /**
+   * Check if report exists
+   */
+  exists(id: string): boolean {
+    return this.findById(id) !== undefined;
+  }
+
+  /**
+   * Get report count
+   */
+  getCount(): {
+    static: number;
+    dynamic: number;
+    total: number;
+  } {
+    return {
+      static: STATIC_REPORTS.length,
+      dynamic: DYNAMIC_REPORTS.length,
+      total: STATIC_REPORTS.length + DYNAMIC_REPORTS.length,
+    };
+  }
+}
+
+// Singleton instance
+export const reportRepository = new ReportRepository();
+
+================================================================================
+FILE: D:\covider-fe\src\features\reports\services\reportApiService.ts
+RELATIVE PATH: src\features\reports\services\reportApiService.ts
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/services/reportApiService.ts
+// API communication layer for report operations
+// ============================================================================
+
+import { apiClient } from "@/services/api/client";
+import type { ReportEndpointData, ReportMetadata } from "../types";
+import { API_TIMEOUT } from "../constants/reportConfigs";
+import { getErrorMessage } from "../utils";
+
+export class ReportApiService {
+  /**
+   * Fetch report as blob
+   */
+  async fetchReportBlob(endpointData: ReportEndpointData): Promise<Blob> {
+    try {
+      const response = await apiClient.get(endpointData.url, {
+        responseType: "blob",
+        timeout: API_TIMEOUT,
+      });
+
+      if (!response.data) {
+        throw new Error("No data received from server");
+      }
+
+      return new Blob([response.data], { type: "image/png" });
+    } catch (error) {
+      throw new Error(`Failed to fetch report: ${getErrorMessage(error)}`);
+    }
+  }
+
+  /**
+   * Get report metadata using HEAD request
+   */
+  async getReportMetadata(url: string): Promise<ReportMetadata> {
+    try {
+      const response = await fetch(url, { method: "HEAD" });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch report metadata");
+      }
+
+      return {
+        size: parseInt(response.headers.get("content-length") || "0", 10),
+        type: response.headers.get("content-type") || "image/png",
+        lastModified: response.headers.get("last-modified") || undefined,
+      };
+    } catch (error) {
+      throw new Error(`Failed to get metadata: ${getErrorMessage(error)}`);
+    }
+  }
+
+  /**
+   * Check if report endpoint is available
+   */
+  async checkAvailability(url: string): Promise<boolean> {
+    try {
+      const response = await fetch(url, { method: "HEAD" });
+      return response.ok;
+    } catch {
+      return false;
+    }
+  }
+}
+
+// Singleton instance
+export const reportApiService = new ReportApiService();
+
+================================================================================
+FILE: D:\covider-fe\src\features\reports\services\ReportDataTransformer.ts
+RELATIVE PATH: src\features\reports\services\ReportDataTransformer.ts
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/services/ReportDataTransformer.ts
+// ============================================================================
+
+export interface ReportImageConfig {
+  id: string;
+  title: string;
+  description: string;
+  endpoint: string;
+  params?: Record<string, string>;
+  requiresParams?: boolean;
+}
+
+export interface ParamConfig {
+  key: string;
+  label: string;
+  type: 'select' | 'input' | 'date' | 'number';
+  options?: { value: string; label: string }[];
+  defaultValue?: string;
+  required?: boolean;
+  min?: number;
+  max?: number;
+}
+
+export interface DynamicReportConfig {
+  id: string;
+  title: string;
+  description: string;
+  baseEndpoint: string;
+  paramConfigs: ParamConfig[];
+}
+
+export interface ReportEndpointData {
+  url: string;
+  filename: string;
+  params: Record<string, string>;
+}
+
+export interface ParamValidationResult {
+  isValid: boolean;
+  errors: string[];
+}
+
+// ============================================================================
+// DATA TRANSFORMATION SERVICE
+// ============================================================================
+export class ReportDataTransformer {
+  private static readonly STATIC_REPORTS: ReportImageConfig[] = [
+    {
+      id: 'time-series',
+      title: 'Time Series Report',
+      description: 'Global timeline visualization',
+      endpoint: '/api/v1/visualizations/time-series-chart',
+    },
+    {
+      id: 'geographical',
+      title: 'Geographical Report',
+      description: 'Top countries by cases',
+      endpoint: '/api/v1/visualizations/geographical-chart',
+    },
+    {
+      id: 'dashboard',
+      title: 'Dashboard Report',
+      description: 'Comprehensive overview',
+      endpoint: '/api/v1/visualizations/dashboard',
+    },
+    {
+      id: 'correlation',
+      title: 'Correlation Heatmap',
+      description: 'Metric correlations',
+      endpoint: '/api/v1/visualizations/correlation-heatmap',
+    },
+    {
+      id: 'comparison-timeline',
+      title: 'Comparison Timeline',
+      description: 'Country comparison over time',
+      endpoint: '/api/v1/comparisons/timeline-chart',
+    },
+    {
+      id: 'comparison-composition',
+      title: 'Case Composition',
+      description: 'Case distribution by type',
+      endpoint: '/api/v1/comparisons/composition-chart',
+    },
+  ];
+
+  private static readonly DYNAMIC_REPORTS: DynamicReportConfig[] = [
+    {
+      id: 'wordcloud',
+      title: 'Word Cloud',
+      description: 'Dynamic word cloud visualization',
+      baseEndpoint: '/api/v1/visualizations/wordcloud',
+      paramConfigs: [
+        {
+          key: 'date',
+          label: 'Date',
+          type: 'date',
+          defaultValue: new Date().toISOString().split('T')[0],
+          required: true,
+        },
+        {
+          key: 'metric',
+          label: 'Metric',
+          type: 'select',
+          options: [
+            { value: 'confirmed', label: 'Confirmed Cases' },
+            { value: 'deaths', label: 'Deaths' },
+            { value: 'recovered', label: 'Recovered' },
+            { value: 'active', label: 'Active Cases' },
+          ],
+          defaultValue: 'confirmed',
+          required: true,
+        },
+      ],
+    },
+    {
+      id: 'anomalies',
+      title: 'Anomaly Detection',
+      description: 'Detect anomalies in COVID-19 data',
+      baseEndpoint: '/api/v1/advanced-analytics/anomalies',
+      paramConfigs: [
+        {
+          key: 'metric',
+          label: 'Metric',
+          type: 'select',
+          options: [
+            { value: 'confirmed', label: 'Confirmed Cases' },
+            { value: 'deaths', label: 'Deaths' },
+            { value: 'recovered', label: 'Recovered' },
+          ],
+          defaultValue: 'confirmed',
+          required: true,
+        },
+        {
+          key: 'format',
+          label: 'Output Format',
+          type: 'select',
+          options: [
+            { value: 'chart', label: 'Chart Image' },
+          ],
+          defaultValue: 'chart',
+          required: true,
+        },
+      ],
+    },
+    {
+      id: 'clustering',
+      title: 'Country Clustering',
+      description: 'Cluster countries by COVID-19 patterns',
+      baseEndpoint: '/api/v1/advanced-analytics/clustering',
+      paramConfigs: [
+        {
+          key: 'n_clusters',
+          label: 'Number of Clusters',
+          type: 'select',
+          options: [
+            { value: '3', label: '3 Clusters' },
+            { value: '5', label: '5 Clusters' },
+            { value: '7', label: '7 Clusters' },
+          ],
+          defaultValue: '5',
+          required: true,
+        },
+        {
+          key: 'format',
+          label: 'Output Format',
+          type: 'select',
+          options: [
+            { value: 'chart', label: 'Chart Image' },
+          ],
+          defaultValue: 'chart',
+          required: true,
+        },
+      ],
+    },
+    {
+      id: 'epidemic-waves',
+      title: 'Epidemic Waves',
+      description: 'Identify epidemic waves for a country',
+      baseEndpoint: '/api/v1/advanced-analytics/epidemic-waves',
+      paramConfigs: [
+        {
+          key: 'country',
+          label: 'Country',
+          type: 'input',
+          defaultValue: 'US',
+          required: true,
+        },
+        {
+          key: 'format',
+          label: 'Output Format',
+          type: 'select',
+          options: [
+            { value: 'chart', label: 'Chart Image' },
+          ],
+          defaultValue: 'chart',
+          required: true,
+        },
+      ],
+    },
+  ];
+
+  transformStaticReport(report: ReportImageConfig, params?: Record<string, string>): ReportEndpointData {
+    const url = this.buildEndpointUrl(report.endpoint, params);
+    return {
+      url,
+      filename: `${report.id}.png`,
+      params: params || {},
+    };
+  }
+
+  transformDynamicReport(report: DynamicReportConfig, params: Record<string, string>): ReportEndpointData {
+    const url = this.buildEndpointUrl(report.baseEndpoint, params);
+    return {
+      url,
+      filename: `${report.id}_${this.generateParamSuffix(params)}.png`,
+      params,
+    };
+  }
+
+  private buildEndpointUrl(baseEndpoint: string, params?: Record<string, string>): string {
+    if (!params || Object.keys(params).length === 0) {
+      return baseEndpoint;
+    }
+
+    const queryParams = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value) {
+        queryParams.append(key, value);
+      }
+    });
+
+    return `${baseEndpoint}?${queryParams.toString()}`;
+  }
+
+  private generateParamSuffix(params: Record<string, string>): string {
+    return Object.entries(params)
+      .map(([key, value]) => `${key}_${value}`)
+      .join('_')
+      .replace(/[^a-zA-Z0-9_-]/g, '_')
+      .toLowerCase();
+  }
+
+  validateParams(report: DynamicReportConfig, params: Record<string, string>): ParamValidationResult {
+    const errors: string[] = [];
+
+    report.paramConfigs.forEach(config => {
+      const value = params[config.key];
+
+      if (config.required && (!value || value.trim() === '')) {
+        errors.push(`${config.label} is required`);
+        return;
+      }
+
+      if (value && config.type === 'number') {
+        const numValue = Number(value);
+        if (isNaN(numValue)) {
+          errors.push(`${config.label} must be a number`);
+        } else {
+          if (config.min !== undefined && numValue < config.min) {
+            errors.push(`${config.label} must be at least ${config.min}`);
+          }
+          if (config.max !== undefined && numValue > config.max) {
+            errors.push(`${config.label} must be at most ${config.max}`);
+          }
+        }
+      }
+    });
+
+    return {
+      isValid: errors.length === 0,
+      errors,
+    };
+  }
+
+  getStaticReports(): ReportImageConfig[] {
+    return ReportDataTransformer.STATIC_REPORTS;
+  }
+
+  getDynamicReports(): DynamicReportConfig[] {
+    return ReportDataTransformer.DYNAMIC_REPORTS;
+  }
+
+  getReportById(id: string): ReportImageConfig | DynamicReportConfig | undefined {
+    const allReports = [...this.getStaticReports(), ...this.getDynamicReports()];
+    return allReports.find(report => report.id === id);
+  }
+
+  isDynamicReport(report: ReportImageConfig | DynamicReportConfig): report is DynamicReportConfig {
+    return 'paramConfigs' in report;
+  }
+
+  getDefaultParams(report: DynamicReportConfig): Record<string, string> {
+    const params: Record<string, string> = {};
+    
+    report.paramConfigs.forEach(config => {
+      if (config.defaultValue) {
+        params[config.key] = config.defaultValue;
+      }
+    });
+
+    return params;
+  }
+}
+================================================================================
+FILE: D:\covider-fe\src\features\reports\services\ReportOperationsService.ts
+RELATIVE PATH: src\features\reports\services\ReportOperationsService.ts
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/services/ReportOperationsService.ts
+// ============================================================================
+import { apiClient } from '@/services/api/client';
+import { ReportDataTransformer } from './ReportDataTransformer';
+
+// Define interfaces di sini karena export dari ReportDataTransformer bermasalah
+export interface ReportEndpointData {
+  url: string;
+  filename: string;
+  params: Record<string, string>;
+}
+
+export interface DownloadResult {
+  success: boolean;
+  filename: string;
+  error?: string;
+  blobUrl?: string;
+}
+
+export interface ViewResult {
+  success: boolean;
+  imageUrl?: string;
+  error?: string;
+}
+
+// ============================================================================
+// REPORT OPERATIONS SERVICE
+// Responsibility: Handle report download and viewing operations
+// ============================================================================
+export class ReportOperationsService {
+  private transformer: ReportDataTransformer;
+
+  constructor() {
+    this.transformer = new ReportDataTransformer();
+  }
+
+  /**
+   * Download report as image
+   */
+  async downloadReport(
+    endpointData: ReportEndpointData
+  ): Promise<DownloadResult> {
+    try {
+      const response = await apiClient.get(endpointData.url, {
+        responseType: 'blob',
+        timeout: 30000, // 30 seconds timeout
+      });
+
+      if (!response.data) {
+        throw new Error('No data received from server');
+      }
+
+      // Create blob and download
+      const blob = new Blob([response.data], { type: 'image/png' });
+      const blobUrl = window.URL.createObjectURL(blob);
+      
+      // Trigger download
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = endpointData.filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      // Clean up blob URL after a delay
+      setTimeout(() => {
+        window.URL.revokeObjectURL(blobUrl);
+      }, 1000);
+
+      return {
+        success: true,
+        filename: endpointData.filename,
+        blobUrl,
+      };
+    } catch (error) {
+      console.error('Download failed:', error);
+      return {
+        success: false,
+        filename: endpointData.filename,
+        error: this.getErrorMessage(error),
+      };
+    }
+  }
+
+  /**
+   * Get report image for viewing
+   */
+  async viewReport(endpointData: ReportEndpointData): Promise<ViewResult> {
+    try {
+      const response = await apiClient.get(endpointData.url, {
+        responseType: 'blob',
+        timeout: 30000,
+      });
+
+      if (!response.data) {
+        throw new Error('No image data received');
+      }
+
+      // Create object URL for viewing
+      const blob = new Blob([response.data], { type: 'image/png' });
+      const imageUrl = URL.createObjectURL(blob);
+
+      return {
+        success: true,
+        imageUrl,
+      };
+    } catch (error) {
+      console.error('View report failed:', error);
+      return {
+        success: false,
+        error: this.getErrorMessage(error),
+      };
+    }
+  }
+
+  /**
+   * Preview report without downloading
+   */
+  async previewReport(endpointData: ReportEndpointData): Promise<Blob> {
+    const response = await apiClient.get(endpointData.url, {
+      responseType: 'blob',
+    });
+
+    if (!response.data) {
+      throw new Error('No preview data received');
+    }
+
+    return response.data;
+  }
+
+  /**
+   * Get report metadata (file size, dimensions, etc.)
+   */
+  async getReportMetadata(endpointData: ReportEndpointData): Promise<{
+    size: number;
+    type: string;
+    lastModified?: string;
+  }> {
+    const response = await fetch(endpointData.url, { method: 'HEAD' });
+    
+    if (!response.ok) {
+      throw new Error('Failed to fetch report metadata');
+    }
+
+    return {
+      size: parseInt(response.headers.get('content-length') || '0', 10),
+      type: response.headers.get('content-type') || 'image/png',
+      lastModified: response.headers.get('last-modified') || undefined,
+    };
+  }
+
+  /**
+   * Batch download multiple reports
+   */
+  async downloadMultipleReports(
+    reports: ReportEndpointData[]
+  ): Promise<DownloadResult[]> {
+    const results: DownloadResult[] = [];
+
+    for (const report of reports) {
+      const result = await this.downloadReport(report);
+      results.push(result);
+      
+      // Small delay between downloads to avoid overwhelming the server
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+
+    return results;
+  }
+
+  /**
+   * Clean up blob URLs to prevent memory leaks
+   */
+  cleanupBlobUrl(blobUrl: string): void {
+    if (blobUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(blobUrl);
+    }
+  }
+
+  /**
+   * Extract error message from various error types
+   */
+  private getErrorMessage(error: unknown): string {
+    if (error instanceof Error) {
+      return error.message;
+    }
+    
+    if (typeof error === 'string') {
+      return error;
+    }
+    
+    return 'An unknown error occurred';
+  }
+
+  // Getter for transformer
+  getTransformer(): ReportDataTransformer {
+    return this.transformer;
+  }
+}
+================================================================================
+FILE: D:\covider-fe\src\features\reports\services\reportService.ts
+RELATIVE PATH: src\features\reports\services\reportService.ts
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/services/reportService.ts
+// Business logic layer for report operations
+// ============================================================================
+
+import type {
+  Report,
+  StaticReport,
+  DynamicReport,
+  ReportParams,
+  ReportEndpointData,
+  DownloadResult,
+  ViewResult,
+  ValidationResult,
+} from '../types';
+import { isStaticReport, isDynamicReport } from '../types';
+import { reportRepository } from '../repositories/reportRepository';
+import { reportApiService } from './reportApiService';
+import {
+  buildUrl,
+  generateParamSuffix,
+  generateTimestampedFilename,
+  validateParams,
+  getDefaultParams,
+  createEndpointData,
+  cleanupBlobUrl,
+  downloadBlob,
+  delay,
+  getErrorMessage,
+} from '../utils';
+import { BLOB_CLEANUP_DELAY, DOWNLOAD_DELAY } from '../constants/reportConfigs';
+
+export class ReportService {
+  // ===== Path Parameter Configuration =====
+  
+  /**
+   * Map of report IDs that use path parameters and their configuration
+   */
+  private readonly pathParameterConfig: Record<string, {
+    pathParams: string[]; // Parameter keys that should be path parameters
+    template: string; // URL template with {param} placeholders
+  }> = {
+    'epidemic-waves': {
+      pathParams: ['country'],
+      template: '/api/v1/advanced-analytics/epidemic-waves/{country}'
+    },
+    // Add other reports with path parameters here as needed
+  };
+
+  /**
+   * Check if a report uses path parameters
+   */
+  private usesPathParameters(reportId: string): boolean {
+    return reportId in this.pathParameterConfig;
+  }
+
+  /**
+   * Extract path parameters from the parameters object
+   */
+  private extractPathAndQueryParams(
+    report: DynamicReport, 
+    params: ReportParams
+  ): { pathParams: ReportParams; queryParams: ReportParams } {
+    const pathParams: ReportParams = {};
+    const queryParams: ReportParams = {};
+
+    if (!this.usesPathParameters(report.id)) {
+      // If report doesn't use path parameters, all params go to query
+      return { pathParams: {}, queryParams: params };
+    }
+
+    const config = this.pathParameterConfig[report.id];
+    
+    Object.entries(params).forEach(([key, value]) => {
+      if (config.pathParams.includes(key)) {
+        pathParams[key] = value;
+      } else {
+        queryParams[key] = value;
+      }
+    });
+
+    return { pathParams, queryParams };
+  }
+
+  /**
+   * Build URL with path parameters
+   */
+  private buildUrlWithPathParams(
+    baseTemplate: string,
+    pathParams: ReportParams,
+    queryParams: ReportParams
+  ): string {
+    let url = baseTemplate;
+    
+    // Replace path parameters in the template
+    Object.entries(pathParams).forEach(([key, value]) => {
+      url = url.replace(`{${key}}`, encodeURIComponent(value));
+    });
+
+    // Add query parameters
+    if (Object.keys(queryParams).length > 0) {
+      const searchParams = new URLSearchParams();
+      Object.entries(queryParams).forEach(([key, value]) => {
+        if (value && value.trim() !== '') {
+          searchParams.append(key, value);
+        }
+      });
+      url += `?${searchParams.toString()}`;
+    }
+
+    return url;
+  }
+
+  // ===== Report Queries =====
+
+  getStaticReports(): ReadonlyArray<StaticReport> {
+    return reportRepository.getStaticReports();
+  }
+
+  getDynamicReports(): ReadonlyArray<DynamicReport> {
+    return reportRepository.getDynamicReports();
+  }
+
+  getAllReports(): ReadonlyArray<Report> {
+    return reportRepository.getAllReports();
+  }
+
+  findReportById(id: string): Report | undefined {
+    return reportRepository.findById(id);
+  }
+
+  // ===== Endpoint Preparation =====
+
+  prepareStaticEndpoint(
+    report: StaticReport,
+    params?: ReportParams
+  ): ReportEndpointData {
+    const url = buildUrl(report.endpoint, params);
+    return createEndpointData(url, `${report.id}.png`, params);
+  }
+
+  prepareDynamicEndpoint(
+    report: DynamicReport,
+    params: ReportParams
+  ): ReportEndpointData {
+    const validation = this.validateDynamicParams(report, params);
+    if (!validation.isValid) {
+      throw new Error(`Invalid parameters: ${validation.errors.join(', ')}`);
+    }
+
+    let url: string;
+    let finalParams = params;
+
+    if (this.usesPathParameters(report.id)) {
+      // Handle reports with path parameters
+      const config = this.pathParameterConfig[report.id];
+      const { pathParams, queryParams } = this.extractPathAndQueryParams(report, params);
+      
+      url = this.buildUrlWithPathParams(config.template, pathParams, queryParams);
+      finalParams = { ...pathParams, ...queryParams };
+    } else {
+      // Handle normal reports with query parameters only
+      url = buildUrl(report.baseEndpoint, params);
+    }
+
+    const suffix = generateParamSuffix(finalParams);
+    const filename = `${report.id}_${suffix}.png`;
+
+    // Debug logging
+    console.log('[ReportService] Preparing dynamic endpoint:', {
+      reportId: report.id,
+      usesPathParams: this.usesPathParameters(report.id),
+      params,
+      generatedUrl: url,
+      filename,
+    });
+
+    return createEndpointData(url, filename, finalParams);
+  }
+
+  prepareEndpoint(report: Report, params?: ReportParams): ReportEndpointData {
+    if (isStaticReport(report)) {
+      return this.prepareStaticEndpoint(report, params);
+    }
+
+    if (!params) {
+      throw new Error('Dynamic reports require parameters');
+    }
+
+    return this.prepareDynamicEndpoint(report, params);
+  }
+
+  // ===== Parameter Operations =====
+
+  getDefaultParams(report: DynamicReport): ReportParams {
+    return getDefaultParams(report);
+  }
+
+  validateDynamicParams(
+    report: DynamicReport,
+    params: ReportParams
+  ): ValidationResult {
+    return validateParams(report, params);
+  }
+
+  // ===== Report Operations =====
+
+  async viewReport(endpointData: ReportEndpointData): Promise<ViewResult> {
+    try {
+      const blob = await reportApiService.fetchReportBlob(endpointData);
+      const imageUrl = URL.createObjectURL(blob);
+
+      return {
+        success: true,
+        imageUrl,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        error: getErrorMessage(error),
+      };
+    }
+  }
+
+  async downloadReport(
+    endpointData: ReportEndpointData
+  ): Promise<DownloadResult> {
+    try {
+      const blob = await reportApiService.fetchReportBlob(endpointData);
+      const blobUrl = downloadBlob(blob, endpointData.filename);
+
+      // Clean up blob URL after delay
+      setTimeout(() => cleanupBlobUrl(blobUrl), BLOB_CLEANUP_DELAY);
+
+      return {
+        success: true,
+        filename: endpointData.filename,
+        blobUrl,
+      };
+    } catch (error) {
+      return {
+        success: false,
+        filename: endpointData.filename,
+        error: getErrorMessage(error),
+      };
+    }
+  }
+
+  async downloadReportWithTimestamp(
+    report: Report,
+    params?: ReportParams
+  ): Promise<DownloadResult> {
+    const endpointData = this.prepareEndpoint(report, params);
+    const timestampedFilename = generateTimestampedFilename(
+      report.id.replace(/_/g, '-')
+    );
+
+    const modifiedEndpointData: ReportEndpointData = {
+      ...endpointData,
+      filename: timestampedFilename,
+    };
+
+    return this.downloadReport(modifiedEndpointData);
+  }
+
+  async downloadMultipleReports(
+    reports: Array<{ report: Report; params?: ReportParams }>
+  ): Promise<DownloadResult[]> {
+    const results: DownloadResult[] = [];
+
+    for (const { report, params } of reports) {
+      try {
+        const endpointData = this.prepareEndpoint(report, params);
+        const result = await this.downloadReport(endpointData);
+        results.push(result);
+
+        // Delay between downloads
+        await delay(DOWNLOAD_DELAY);
+      } catch (error) {
+        results.push({
+          success: false,
+          filename: `${report.id}.png`,
+          error: getErrorMessage(error),
+        });
+      }
+    }
+
+    return results;
+  }
+
+  // ===== Quick Operations =====
+
+  async quickViewStaticReport(
+    reportId: string,
+    params?: ReportParams
+  ): Promise<ViewResult> {
+    const report = reportRepository.findStaticById(reportId);
+    if (!report) {
+      return {
+        success: false,
+        error: `Static report not found: ${reportId}`,
+      };
+    }
+
+    const endpointData = this.prepareStaticEndpoint(report, params);
+    return this.viewReport(endpointData);
+  }
+
+  async quickDownloadStaticReport(
+    reportId: string,
+    params?: ReportParams
+  ): Promise<DownloadResult> {
+    const report = reportRepository.findStaticById(reportId);
+    if (!report) {
+      return {
+        success: false,
+        filename: `${reportId}.png`,
+        error: `Static report not found: ${reportId}`,
+      };
+    }
+
+    const endpointData = this.prepareStaticEndpoint(report, params);
+    return this.downloadReport(endpointData);
+  }
+
+  // ===== Utility Methods =====
+
+  /**
+   * Check if a report endpoint is available
+   */
+  async checkEndpointAvailability(url: string): Promise<boolean> {
+    return reportApiService.checkAvailability(url);
+  }
+
+  /**
+   * Get report metadata
+   */
+  async getReportMetadata(endpointData: ReportEndpointData): Promise<{
+    size: number;
+    type: string;
+    lastModified?: string;
+  }> {
+    return reportApiService.getReportMetadata(endpointData.url);
+  }
+
+  // ===== Cleanup =====
+
+  cleanupBlobUrl(blobUrl: string): void {
+    cleanupBlobUrl(blobUrl);
+  }
+
+  /**
+   * Clean up multiple blob URLs
+   */
+  cleanupBlobUrls(blobUrls: string[]): void {
+    blobUrls.forEach(url => this.cleanupBlobUrl(url));
+  }
+}
+
+// Singleton instance
+export const reportService = new ReportService();
+================================================================================
+FILE: D:\covider-fe\src\features\reports\types\index.ts
+RELATIVE PATH: src\features\reports\types\index.ts
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/types/index.ts
+// Centralized type definitions for reports feature
+// ============================================================================
+
+// Base report interface
+export interface BaseReport {
+  id: string;
+  title: string;
+  description: string;
+}
+
+// Static report without parameters
+export interface StaticReport extends BaseReport {
+  endpoint: string;
+  type: 'static';
+}
+
+// Parameter configuration for dynamic reports
+export interface ParamConfig {
+  key: string;
+  label: string;
+  type: 'select' | 'input' | 'date' | 'number';
+  options?: ReadonlyArray<{ value: string; label: string }>;
+  defaultValue?: string;
+  required?: boolean;
+  min?: number;
+  max?: number;
+}
+
+// Dynamic report with configurable parameters
+export interface DynamicReport extends BaseReport {
+  baseEndpoint: string;
+  paramConfigs: ReadonlyArray<ParamConfig>;
+  type: 'dynamic';
+}
+
+// Union type for all report types
+export type Report = StaticReport | DynamicReport;
+
+// Type guard functions
+export function isStaticReport(report: Report): report is StaticReport {
+  return report.type === 'static';
+}
+
+export function isDynamicReport(report: Report): report is DynamicReport {
+  return report.type === 'dynamic';
+}
+
+// Endpoint data for API requests
+export interface ReportEndpointData {
+  url: string;
+  filename: string;
+  params: Readonly<Record<string, string>>;
+}
+
+// Operation results
+export interface OperationResult {
+  success: boolean;
+  error?: string;
+}
+
+export interface DownloadResult extends OperationResult {
+  filename: string;
+  blobUrl?: string;
+}
+
+export interface ViewResult extends OperationResult {
+  imageUrl?: string;
+}
+
+export interface ReportMetadata {
+  size: number;
+  type: string;
+  lastModified?: string;
+}
+
+// Validation result
+export interface ValidationResult {
+  isValid: boolean;
+  errors: ReadonlyArray<string>;
+}
+
+// Report parameters
+export type ReportParams = Readonly<Record<string, string>>;
+================================================================================
+FILE: D:\covider-fe\src\features\reports\utils\index.ts
+RELATIVE PATH: src\features\reports\utils\index.ts
+================================================================================
+// ============================================================================
+// FILE: src/features/reports/utils/index.ts
+// Utility functions for report operations
+// ============================================================================
+
+import type { 
+  DynamicReport, 
+  ReportParams, 
+  ValidationResult,
+  ReportEndpointData 
+} from '../types';
+
+/**
+ * Build URL with query parameters
+ */
+/**
+ * Build URL with query parameters and path parameters
+ */
+export function buildUrl(
+  baseUrl: string, 
+  params?: ReportParams,
+  pathParams?: Record<string, string>
+): string {
+  let url = baseUrl;
+  
+  // Handle path parameters first
+  if (pathParams && Object.keys(pathParams).length > 0) {
+    Object.entries(pathParams).forEach(([key, value]) => {
+      url = url.replace(`{${key}}`, encodeURIComponent(value));
+    });
+  }
+  
+  // Then handle query parameters
+  if (!params || Object.keys(params).length === 0) {
+    return url;
+  }
+
+  const urlObj = new URL(url, 'http://dummy.com');
+  const searchParams = new URLSearchParams(urlObj.search);
+  
+  Object.entries(params).forEach(([key, value]) => {
+    if (value && value.trim() !== '') {
+      searchParams.set(key, value);
+    }
+  });
+
+  const queryString = searchParams.toString();
+  return queryString ? `${url.split('?')[0]}?${queryString}` : url.split('?')[0];
+}
+
+/**
+ * Generate filename suffix from parameters
+ */
+export function generateParamSuffix(params: ReportParams): string {
+  return Object.entries(params)
+    .map(([key, value]) => `${key}_${value}`)
+    .join('_')
+    .replace(/[^a-zA-Z0-9_-]/g, '_')
+    .toLowerCase();
+}
+
+/**
+ * Generate filename with timestamp
+ */
+export function generateTimestampedFilename(
+  baseName: string,
+  extension: string = 'png'
+): string {
+  const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+  return `${baseName}_${timestamp}.${extension}`;
+}
+
+/**
+ * Validate report parameters
+ */
+export function validateParams(
+  report: DynamicReport,
+  params: ReportParams
+): ValidationResult {
+  const errors: string[] = [];
+
+  report.paramConfigs.forEach((config) => {
+    const value = params[config.key];
+
+    // Check required fields
+    if (config.required && (!value || value.trim() === '')) {
+      errors.push(`${config.label} is required`);
+      return;
+    }
+
+    // Skip validation if value is empty and not required
+    if (!value) return;
+
+    // Validate number type
+    if (config.type === 'number') {
+      const numValue = Number(value);
+      if (isNaN(numValue)) {
+        errors.push(`${config.label} must be a number`);
+      } else {
+        if (config.min !== undefined && numValue < config.min) {
+          errors.push(`${config.label} must be at least ${config.min}`);
+        }
+        if (config.max !== undefined && numValue > config.max) {
+          errors.push(`${config.label} must be at most ${config.max}`);
+        }
+      }
+    }
+
+    // Validate date type
+    if (config.type === 'date') {
+      const date = new Date(value);
+      if (isNaN(date.getTime())) {
+        errors.push(`${config.label} must be a valid date`);
+      }
+    }
+
+    // Validate select type
+    if (config.type === 'select' && config.options) {
+      const validValues = config.options.map((opt) => opt.value);
+      if (!validValues.includes(value)) {
+        errors.push(`${config.label} must be one of: ${validValues.join(', ')}`);
+      }
+    }
+  });
+
+  return {
+    isValid: errors.length === 0,
+    errors,
+  };
+}
+
+/**
+ * Get default parameters for a dynamic report
+ */
+export function getDefaultParams(report: DynamicReport): ReportParams {
+  const params: Record<string, string> = {};
+
+  report.paramConfigs.forEach((config) => {
+    if (config.defaultValue) {
+      params[config.key] = config.defaultValue;
+    }
+  });
+
+  return params;
+}
+
+/**
+ * Create endpoint data from report and parameters
+ */
+export function createEndpointData(
+  baseUrl: string,
+  filename: string,
+  params: ReportParams = {}
+): ReportEndpointData {
+  return {
+    url: buildUrl(baseUrl, params),
+    filename,
+    params,
+  };
+}
+
+/**
+ * Clean up blob URL to prevent memory leaks
+ */
+export function cleanupBlobUrl(blobUrl: string): void {
+  if (blobUrl.startsWith('blob:')) {
+    URL.revokeObjectURL(blobUrl);
+  }
+}
+
+/**
+ * Extract error message from various error types
+ */
+export function getErrorMessage(error: unknown): string {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  if (typeof error === 'string') {
+    return error;
+  }
+
+  return 'An unknown error occurred';
+}
+
+/**
+ * Create blob and trigger download
+ */
+export function downloadBlob(blob: Blob, filename: string): string {
+  const blobUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = blobUrl;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  return blobUrl;
+}
+
+/**
+ * Delay execution for specified milliseconds
+ */
+export function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
