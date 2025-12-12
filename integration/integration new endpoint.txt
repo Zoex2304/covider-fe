@@ -1,0 +1,498 @@
+Mengingat Anda menggunakan React dan TypeScript, serta membutuhkan visualisasi data yang bersifat "ilmiah" (time-series kompleks, scatter plot kuadran, skala logaritmik, dan mixed charts), saya sangat merekomendasikan library berikut:
+
+Rekomendasi Library: Recharts
+Kenapa: Library ini dibangun di atas D3.js tetapi didesain khusus untuk React (component-based). Sangat ramah TypeScript, ringan, dan composable (mudah menggabungkan Bar, Line, dan Area dalam satu grafik, yang sangat dibutuhkan untuk endpoint "Healthcare Collapse").
+
+Alternatif: Chart.js (via react-chartjs-2) — bagus, tapi Recharts lebih fleksibel untuk kustomisasi React component.
+
+Panduan Implementasi Frontend per Endpoint
+Berikut adalah panduan mapping dari Endpoint JSON ke Tipe Diagram yang harus dibuat oleh tim frontend menggunakan Recharts.
+
+1. Healthcare Collapse Detection
+Visualisasi ini paling kompleks karena menumpuk banyak layer informasi (Sinyal bahaya, Baseline, dan Data Kasus).
+
+Tipe Diagram: ComposedChart (Dual Axis & Mixed Types)
+
+Mapping Data JSON:
+
+Sumbu X: date (Format tanggal)
+
+Layer 1 (Area - Zona Bahaya): Gunakan is_collapse. Jika true, render <Area /> berwarna merah transparan.
+
+Layer 2 (Line - Tren): cfr_ma (Garis tebal biru) vs baseline_cfr (Garis putus-putus hijau / ReferenceLine).
+
+Layer 3 (Bar - Background): confirmed (Bar chart transparan di belakang).
+
+Layer 4 (Scatter - Alert): Filter data dimana is_collapse == true, render titik merah (<Scatter />) di atas garis.
+
+Fitur Kunci: ReferenceLine (untuk Baseline), Dual Y-Axis (Sumbu kiri untuk CFR, Sumbu kanan untuk Total Kasus).
+
+2. Doubling Time Evolution
+Visualisasi untuk melihat kecepatan penularan seiring waktu.
+
+Tipe Diagram: LineChart (Multi-series)
+
+Mapping Data JSON:
+
+Sumbu X: observationdate
+
+Sumbu Y: doubling_time_ma
+
+Series: Satu garis (<Line />) untuk setiap negara yang dipilih di parameter.
+
+Fitur Kunci:
+
+Reference Lines (Thresholds): Frontend wajib menambahkan garis horizontal statis di nilai:
+
+Y = 7 (Merah/Kritis)
+
+Y = 14 (Oranye/Cepat)
+
+Y = 30 (Hijau/Terkendali)
+
+Limit Y-Axis: Set domain={[0, 100]} agar grafik terbaca (karena doubling time bisa infinity).
+
+3. Mortality Burden 2025
+Ranking beban kematian dengan konteks populasi terbaru.
+
+Tipe Diagram: BarChart (Layout: Vertical / Horizontal Bars)
+
+Mapping Data JSON:
+
+Sumbu Y (Kategori): country
+
+Sumbu X (Value): mortality_per_100k
+
+Fitur Kunci:
+
+Custom Tooltip: Saat user hover bar, tooltip harus menampilkan population_2024 dari JSON untuk memberikan konteks "Populasi 2024" sesuai insight backend.
+
+Color Gradient: Bar bisa diwarnai gradasi merah (semakin panjang semakin tua warnanya).
+
+4. Wave Periodicity
+Analisis siklus gelombang wabah.
+
+Tipe Diagram: Dashboard Mini (2 Chart Terpisah)
+
+Timeline Chart (ComposedChart):
+
+X: peak_date
+
+Scatter: Plot titik puncak gelombang (peak_value).
+
+Duration Bar (BarChart):
+
+X: wave_number
+
+Y: inter_wave_gap (Jarak hari antar gelombang).
+
+Fitur Kunci: Tambahkan ReferenceLine pada Chart 2 yang menunjukkan nilai rata-rata (average_inter_wave_gap_days dari JSON response).
+
+5. Resilience Quadrant
+Matriks 4 kuadran untuk klasifikasi negara (Insight Tesis Utama).
+
+Tipe Diagram: ScatterChart
+
+Mapping Data JSON:
+
+Sumbu X: cases_per_million (Scale: Logarithmic)
+
+Sumbu Y: deaths_per_million (Scale: Logarithmic)
+
+Ukuran Bubble (Z-Axis): population_2024 (Gunakan prop range di Recharts agar bubble negara besar terlihat lebih besar).
+
+Warna: Mapping field quadrant ke warna (Safe Havens = Hijau, Collapse Zone = Merah, dst).
+
+Fitur Kunci:
+
+Log Scale: Wajib set scale="log" pada XAxis dan YAxis agar negara kecil dan besar bisa terlihat dalam satu grafik.
+
+Reference Lines: Garis silang di tengah (Median) untuk membagi 4 kuadran.
+
+Custom Tooltip: Tampilkan Nama Negara dan Kuadran saat hover.
+
+6. Infection Penetration
+Persentase populasi yang terinfeksi vs Herd Immunity Threshold.
+
+Tipe Diagram: BarChart (Layout: Vertical)
+
+Mapping Data JSON:
+
+Sumbu Y: country
+
+Sumbu X: penetration_rate
+
+Fitur Kunci:
+
+Conditional Formatting: Jika penetration_rate > 60, warnai Bar Hijau. Jika tidak, Biru. (Gunakan <Cell /> di Recharts).
+
+Reference Line: Garis vertikal putus-putus di angka 60% (Threshold Herd Immunity).
+
+7. Normalized Waves
+Perbandingan intensitas wabah yang adil (per 1 juta penduduk).
+
+Tipe Diagram: LineChart (Multi-series)
+
+Mapping Data JSON:
+
+Sumbu X: observationdate
+
+Sumbu Y: daily_new_per_million_ma
+
+Fitur Kunci: Mirip dengan Doubling Time, ini adalah multi-line chart. Pastikan legend interaktif (bisa hide/show negara) agar user bisa membandingkan negara spesifik.
+
+8. CFR vs Population Bubble
+Mencari korelasi antara besarnya negara dan penanganan kematian.
+
+Tipe Diagram: ScatterChart
+
+Mapping Data JSON:
+
+Sumbu X: population_2024 (Scale: Logarithmic)
+
+Sumbu Y: cfr (Case Fatality Rate)
+
+Ukuran Bubble: total_deaths
+
+Fitur Kunci: Skala Logaritmik pada Sumbu X (Populasi) sangat krusial di sini. Tanpa Log scale, negara kecil akan menumpuk di kiri.
+
+okumen ini mencakup Endpoint Contract, Tipe Data (TypeScript Interface), dan Panduan Visualisasi Recharts agar tidak ada mismatch integrasi.
+
+📚 Advanced Pandemic Insights API Documentation
+Base URL: /api/v1 Tags: Advanced Insights
+
+🛠 Shared TypeScript Interfaces
+Berikan ini kepada tim frontend sebagai base types.
+
+TypeScript
+
+// Base Response Wrapper
+interface APIResponse<T> {
+  status: string;
+  data: T; // Payload utama ada di sini atau kadang spread di root tergantung endpoint
+  [key: string]: any; // Untuk meta field tambahan
+}
+
+// Common Types
+interface TimeSeriesPoint {
+  date: string; // ISO Date "YYYY-MM-DD"
+  value: number;
+}
+1. Healthcare Collapse Detection
+Mendeteksi kapan rumah sakit kemungkinan kolaps berdasarkan lonjakan CFR vs Baseline.
+
+URL: /advanced-insights/healthcare-collapse
+
+Method: GET
+
+Params:
+
+country (string, required): e.g., "Indonesia"
+
+format (string): "json" | "chart"
+
+📥 JSON Response Structure (format=json)
+TypeScript
+
+interface HealthcareCollapseResponse {
+  status: "success";
+  country: string;
+  total_observations: number;
+  collapse_points_detected: number;
+  baseline_cfr: number; // Garis putus-putus hijau
+  max_cfr: number;
+  data: {
+    country: string;
+    date: string;       // X-Axis
+    cfr: number;        // Raw CFR (Line tipis/abu)
+    cfr_ma: number;     // 7-day MA (Line utama biru)
+    baseline_cfr: number; 
+    is_collapse: boolean; // Jika true -> Render Area Merah
+    confirmed: number;  // Background Bar Chart
+    deaths: number;
+  }[];
+}
+📊 Recharts Implementation Guide
+Chart Type: <ComposedChart>
+
+Komponen:
+
+<Bar dataKey="confirmed" />: Opacity rendah (0.3), scale right axis.
+
+<Line dataKey="cfr_ma" />: Line utama.
+
+<Area dataKey="cfr_ma" />: Gunakan trik: hanya render area jika is_collapse === true (butuh manipulasi data sedikit di frontend untuk "split" area atau gunakan ReferenceArea dinamis).
+
+<ReferenceLine y={baseline_cfr} />: Label "Baseline".
+
+2. Doubling Time Evolution
+Evolusi kecepatan penularan (semakin tinggi hari = semakin lambat/baik).
+
+URL: /advanced-insights/doubling-time-evolution
+
+Method: GET
+
+Params:
+
+countries (string, required): Comma-separated, e.g., "Indonesia,Malaysia"
+
+format (string): "json" | "chart"
+
+📥 JSON Response Structure (format=json)
+TypeScript
+
+interface DoublingTimeResponse {
+  status: "success";
+  countries: string[];
+  data: {
+    [countryName: string]: {
+      observationdate: string;    // X-Axis
+      confirmed: number;
+      growth_rate: number;
+      doubling_time: number;      // Raw
+      doubling_time_ma: number;   // Y-Axis (Smoothed) - Gunakan ini
+    }[];
+  };
+}
+📊 Recharts Implementation Guide
+Chart Type: <LineChart>
+
+Logika: Loop Object.keys(response.data) untuk membuat <Line /> per negara.
+
+Hardcoded Thresholds (Wajib):
+
+<ReferenceLine y={7} stroke="red" label="Bahaya (<7 hari)" />
+
+<ReferenceLine y={30} stroke="green" label="Aman (>30 hari)" />
+
+3. Mortality Burden 2025
+Ranking beban kematian relatif terhadap populasi saat ini.
+
+URL: /advanced-insights/mortality-burden-2025
+
+Method: GET
+
+Params:
+
+top_n (int): Default 25
+
+format (string): "json" | "chart"
+
+📥 JSON Response Structure (format=json)
+TypeScript
+
+interface MortalityBurdenResponse {
+  status: "success";
+  top_n: number;
+  summary: {
+    highest_burden: { country: string; mortality_per_100k: number };
+    median_burden: number;
+  };
+  data: {
+    country: string;              // Y-Axis
+    total_deaths: number;
+    population_2024: number;      // Tampilkan di Tooltip
+    mortality_per_100k: number;   // X-Axis (Value Bar)
+    mortality_per_million: number;
+  }[];
+}
+📊 Recharts Implementation Guide
+Chart Type: <BarChart layout="vertical">
+
+XAxis: Type number.
+
+YAxis: Type category, dataKey country.
+
+
+Tooltip: Custom tooltip sangat penting di sini untuk menampilkan population_2024.
+
+4. Wave Periodicity
+Analisis siklus gelombang (durasi antar puncak).
+
+URL: /advanced-insights/wave-periodicity
+
+Method: GET
+
+Params:
+
+country (string, required): e.g., "Indonesia"
+
+format (string): "json" | "chart"
+
+📥 JSON Response Structure (format=json)
+TypeScript
+
+interface WavePeriodicityResponse {
+  status: "success";
+  country: string;
+  waves_detected: number;
+  average_inter_wave_gap_days: number | null; // Tampilkan sebagai KPI/Summary
+  data: {
+    wave_number: number;        // X-Axis
+    peak_date: string;          // Tooltip info
+    peak_value: number;
+    trough_date: string | null;
+    duration_days: number | null;
+    inter_wave_gap: number | null; // Y-Axis (Bar Height)
+  }[];
+}
+📊 Recharts Implementation Guide
+Chart Type: <BarChart> (Fokus pada inter_wave_gap).
+
+Visual: Bar chart sederhana yang menunjukkan "Jarak Hari" antar gelombang.
+
+Add-on: Tambahkan <ReferenceLine y={average_inter_wave_gap_days} /> untuk menunjukkan rata-rata siklus.
+
+5. Resilience Quadrant
+Scatter plot 4 kuadran (Tesis Utama).
+
+URL: /advanced-insights/resilience-quadrant
+
+Method: GET
+
+Params:
+
+format (string): "json" | "chart"
+
+📥 JSON Response Structure (format=json)
+TypeScript
+
+interface ResilienceQuadrantResponse {
+  status: "success";
+  total_countries: number;
+  quadrant_distribution: {
+    "Safe Havens": number;
+    "Survivors": number;
+    "Overwhelmed": number;
+    "Collapse Zone": number;
+  };
+  data: {
+    country: string;             // Tooltip Label
+    cases_per_million: number;   // X-Axis (LOG SCALE)
+    deaths_per_million: number;  // Y-Axis (LOG SCALE)
+    quadrant: "Safe Havens" | "Survivors" | "Overwhelmed" | "Collapse Zone"; // Color mapping
+    population_2024: number;     // Z-Axis (Bubble Size)
+  }[];
+}
+📊 Recharts Implementation Guide
+Chart Type: <ScatterChart>
+
+
+PENTING: Set scale="log" pada <XAxis /> dan <YAxis />. Tanpa ini, visualisasi akan gagal karena perbedaan skala negara kecil vs besar.
+
+Z-Axis: Gunakan <ZAxis dataKey="population_2024" range={[50, 400]} /> agar ukuran bubble merepresentasikan populasi.
+
+Coloring: Map data di frontend menjadi 4 series terpisah berdasarkan quadrant agar warnanya beda (Hijau, Merah, Kuning, Biru).
+
+6. Infection Penetration
+Persentase populasi terinfeksi vs Herd Immunity.
+
+URL: /advanced-insights/infection-penetration
+
+Method: GET
+
+Params:
+
+top_n (int): Default 30
+
+format (string): "json" | "chart"
+
+📥 JSON Response Structure (format=json)
+TypeScript
+
+interface InfectionPenetrationResponse {
+  status: "success";
+  top_n: number;
+  herd_immunity_threshold_pct: number; // 60.0
+  countries_above_threshold: number;
+  data: {
+    country: string;
+    total_confirmed: number;
+    population_2024: number;
+    penetration_rate: number;    // X-Axis (Persentase)
+    herd_immunity_proxy: boolean; // Jika true, warnai bar Hijau Tua
+  }[];
+}
+📊 Recharts Implementation Guide
+Chart Type: <BarChart layout="vertical">
+
+
+Reference Line: <ReferenceLine x={60} stroke="red" label="Herd Immunity (60%)" />.
+
+Conditional Color: Gunakan <Cell /> di dalam <Bar>:
+
+JavaScript
+
+{data.map((entry, index) => (
+  <Cell key={index} fill={entry.herd_immunity_proxy ? 'darkgreen' : 'steelblue'} />
+))}
+7. Normalized Waves
+Perbandingan kurva epidemi per 1 juta penduduk.
+
+URL: /advanced-insights/normalized-waves
+
+Method: GET
+
+Params:
+
+countries (string, required): e.g., "USA,Singapore"
+
+format (string): "json" | "chart"
+
+📥 JSON Response Structure (format=json)
+TypeScript
+
+interface NormalizedWavesResponse {
+  status: "success";
+  countries: string[];
+  data: {
+    [countryName: string]: {
+      observationdate: string;          // X-Axis
+      daily_new: number;
+      daily_new_per_million: number;
+      daily_new_per_million_ma: number; // Y-Axis (Gunakan yang MA/Smoothed)
+    }[];
+  };
+}
+📊 Recharts Implementation Guide
+Chart Type: <LineChart> (Multi-line).
+
+Y-Axis Label: "Daily Cases per 1M People".
+
+8. CFR vs Population Bubble
+Melihat korelasi ukuran negara vs fatalitas.
+
+URL: /advanced-insights/cfr-population-bubble
+
+Method: GET
+
+Params:
+
+format (string): "json" | "chart"
+
+📥 JSON Response Structure (format=json)
+TypeScript
+
+interface CFRBubbleResponse {
+  status: "success";
+  total_countries: number;
+  data: {
+    country: string;
+    population_2024: number; // X-Axis (LOG SCALE)
+    cfr: number;             // Y-Axis (%)
+    total_deaths: number;    // Z-Axis (Bubble Size)
+    region?: string;         // Optional: Color coding by region
+  }[];
+}
+📊 Recharts Implementation Guide
+Chart Type: <ScatterChart>
+
+
+Scale: <XAxis type="number" dataKey="population_2024" scale="log" />.
+
+Bubble Size: Mapping total_deaths ke ukuran bubble via <ZAxis range={[...]} />.
+
+📷 Mengambil Image PNG
+Untuk semua endpoint di atas, jika Frontend ingin menampilkan gambar statis (misal untuk tombol "Download Chart" atau preview cepat), cukup ubah parameter format=json menjadi format=chart.
+
+Contoh: <img src="/api/v1/advanced-insights/healthcare-collapse?country=Indonesia&format=chart" />

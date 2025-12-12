@@ -13,6 +13,7 @@ import AdvancedAnalyticsPage from "@/features/advanced-analytics/AdvancedAnalyti
 import DataTablesPage from "@/features/data-tables/DataTablesPage";
 import CountriesPage from "@/features/countries/CountriesPage";
 import ReportsPage from "@/features/reports/ReportsPage";
+import AdvancedInsightsPage from "@/features/advanced-insights/AdvancedInsightsPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -38,6 +39,7 @@ export default function App() {
               <Route path="data-tables" element={<DataTablesPage />} />
               <Route path="countries" element={<CountriesPage />} />
               <Route path="reports" element={<ReportsPage />} />
+              <Route path="advanced-insights" element={<AdvancedInsightsPage />} />
             </Route>
           </Routes>
         </BrowserRouter>

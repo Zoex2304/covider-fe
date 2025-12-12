@@ -1,35 +1,72 @@
 // ============================================================================
 // FILE: src/features/data-tables/components/RawDataTable.tsx
 // ============================================================================
+
+import React from 'react';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Info } from "lucide-react";
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@/components/ui/tabs';
+import DataSourceTab from './DataSourceTab';
+
+const dataSources = [
+  {
+    trigger: 'processed-covid',
+    label: 'Processed: COVID-19',
+    fileType: 'processed' as const,
+    fileId: 'covid_19_processed.csv',
+  },
+  {
+    trigger: 'processed-population',
+    label: 'Processed: Population (Merged)',
+    fileType: 'processed' as const,
+    fileId: 'world_population_merged.csv',
+  },
+  {
+    trigger: 'raw-covid',
+    label: 'Raw: COVID-19',
+    fileType: 'raw' as const,
+    fileId: 'covid_19_data.csv',
+  },
+  {
+    trigger: 'raw-population',
+    label: 'Raw: Population',
+    fileType: 'raw' as const,
+    fileId: 'worldpop2025.csv',
+  },
+  {
+    trigger: 'raw-flags',
+    label: 'Raw: Flags & Continents',
+    fileType: 'raw' as const,
+    fileId: 'countries_continents_codes_flags_url.csv',
+  },
+] as const;
 
 export default function RawDataTable() {
+  const defaultTab = dataSources[0].trigger;
+
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Raw COVID-19 Data</CardTitle>
-        <CardDescription>
-          Unprocessed data from the original source
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Alert>
-          <Info className="h-4 w-4" />
-          <AlertDescription>
-            Raw data table implementation follows the same pattern as
-            ProcessedDataTable. Connect to your raw data endpoint and customize
-            columns as needed.
-          </AlertDescription>
-        </Alert>
-      </CardContent>
-    </Card>
+    <Tabs defaultValue={defaultTab} className="w-full">
+      <div className="overflow-x-auto pb-1">
+        <TabsList className="flex w-max">
+          {dataSources.map((source) => (
+            <TabsTrigger key={source.trigger} value={source.trigger}>
+              {source.label}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
+
+      {dataSources.map((source) => (
+        <TabsContent key={source.trigger} value={source.trigger}>
+          <DataSourceTab
+            fileType={source.fileType}
+            fileId={source.fileId}
+          />
+        </TabsContent>
+      ))}
+    </Tabs>
   );
 }

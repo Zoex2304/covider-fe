@@ -32,6 +32,11 @@ const navigationItems = [
     icon: Brain,
   },
   {
+    title: "Advanced Insights",
+    href: "/advanced-insights",
+    icon: Activity,
+  },
+  {
     title: "Data Tables",
     href: "/data-tables",
     icon: Table,

@@ -1,0 +1,9 @@
+src\app
+src\components
+src\config
+src\features
+src\hooks
+src\services
+src\stores
+src\types
+src\utils
