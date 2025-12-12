@@ -120,3 +120,20 @@ export interface CFRBubbleResponse {
         region?: string;
     }[];
 }
+
+export interface AvailableCountriesResponse {
+    status: "success";
+    total_countries: number;
+    countries: string[] | CountryStats[];
+}
+
+export interface CountryStats {
+    name: string;
+    data_points: number;
+    first_date: string;
+    last_date: string;
+    has_population_data: boolean;
+    total_cases: number;
+    total_deaths: number;
+    population_2024: number;
+}

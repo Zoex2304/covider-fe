@@ -81,4 +81,5 @@ export const API_ENDPOINTS = {
   INFECTION_PENETRATION: '/api/v1/advanced-insights/infection-penetration',
   NORMALIZED_WAVES: '/api/v1/advanced-insights/normalized-waves',
   CFR_POPULATION_BUBBLE: '/api/v1/advanced-insights/cfr-population-bubble',
+  AVAILABLE_COUNTRIES: '/api/v1/advanced-insights/available-countries',
 } as const;

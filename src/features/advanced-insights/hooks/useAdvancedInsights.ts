@@ -9,15 +9,20 @@ import type {
     ResilienceQuadrantResponse,
     InfectionPenetrationResponse,
     NormalizedWavesResponse,
-    CFRBubbleResponse
+    CFRBubbleResponse,
+    AvailableCountriesResponse
 } from '../types';
 
 export function useAdvancedInsights() {
+    // Helper config to disable timeouts for heavy computation endpoints
+    const noTimeoutConfig = { timeout: 0 };
+
     const healthcareCollapse = (country: string) => useQuery({
         queryKey: ['healthcare-collapse', country],
         queryFn: async () => {
             const { data } = await apiClient.get<HealthcareCollapseResponse>(API_ENDPOINTS.HEALTHCARE_COLLAPSE, {
-                params: { country, format: 'json' }
+                params: { country, format: 'json' },
+                ...noTimeoutConfig
             });
             return data;
         },
@@ -28,7 +33,8 @@ export function useAdvancedInsights() {
         queryKey: ['doubling-time-evolution', countries],
         queryFn: async () => {
             const { data } = await apiClient.get<DoublingTimeResponse>(API_ENDPOINTS.DOUBLING_TIME_EVOLUTION, {
-                params: { countries, format: 'json' }
+                params: { countries, format: 'json' },
+                ...noTimeoutConfig
             });
             return data;
         },
@@ -39,7 +45,8 @@ export function useAdvancedInsights() {
         queryKey: ['mortality-burden-2025', top_n],
         queryFn: async () => {
             const { data } = await apiClient.get<MortalityBurdenResponse>(API_ENDPOINTS.MORTALITY_BURDEN_2025, {
-                params: { top_n, format: 'json' }
+                params: { top_n, format: 'json' },
+                ...noTimeoutConfig
             });
             return data;
         },
@@ -49,7 +56,8 @@ export function useAdvancedInsights() {
         queryKey: ['wave-periodicity', country],
         queryFn: async () => {
             const { data } = await apiClient.get<WavePeriodicityResponse>(API_ENDPOINTS.WAVE_PERIODICITY, {
-                params: { country, format: 'json' }
+                params: { country, format: 'json' },
+                ...noTimeoutConfig
             });
             return data;
         },
@@ -60,7 +68,8 @@ export function useAdvancedInsights() {
         queryKey: ['resilience-quadrant'],
         queryFn: async () => {
             const { data } = await apiClient.get<ResilienceQuadrantResponse>(API_ENDPOINTS.RESILIENCE_QUADRANT, {
-                params: { format: 'json' }
+                params: { format: 'json' },
+                ...noTimeoutConfig
             });
             return data;
         },
@@ -70,7 +79,8 @@ export function useAdvancedInsights() {
         queryKey: ['infection-penetration', top_n],
         queryFn: async () => {
             const { data } = await apiClient.get<InfectionPenetrationResponse>(API_ENDPOINTS.INFECTION_PENETRATION, {
-                params: { top_n, format: 'json' }
+                params: { top_n, format: 'json' },
+                ...noTimeoutConfig
             });
             return data;
         },
@@ -80,7 +90,8 @@ export function useAdvancedInsights() {
         queryKey: ['normalized-waves', countries],
         queryFn: async () => {
             const { data } = await apiClient.get<NormalizedWavesResponse>(API_ENDPOINTS.NORMALIZED_WAVES, {
-                params: { countries, format: 'json' }
+                params: { countries, format: 'json' },
+                ...noTimeoutConfig
             });
             return data;
         },
@@ -91,7 +102,20 @@ export function useAdvancedInsights() {
         queryKey: ['cfr-population-bubble'],
         queryFn: async () => {
             const { data } = await apiClient.get<CFRBubbleResponse>(API_ENDPOINTS.CFR_POPULATION_BUBBLE, {
-                params: { format: 'json' }
+                params: { format: 'json' },
+                ...noTimeoutConfig
+            });
+            return data;
+        },
+    });
+
+    const availableCountries = (includeStats: boolean = false) => useQuery({
+        queryKey: ['available-countries', includeStats],
+        queryFn: async () => {
+            const { data } = await apiClient.get<AvailableCountriesResponse>(API_ENDPOINTS.AVAILABLE_COUNTRIES, {
+                params: { include_stats: includeStats },
+                // Should also apply here? Maybe not strictly needed but safe to add if backend is slow.
+                ...noTimeoutConfig
             });
             return data;
         },
@@ -106,5 +130,6 @@ export function useAdvancedInsights() {
         infectionPenetration,
         normalizedWaves,
         cfrPopulationBubble,
+        availableCountries,
     };
 }
