@@ -11,7 +11,7 @@ import {
 } from 'recharts';
 import { useAdvancedInsights } from '../hooks/useAdvancedInsights';
 import { Label } from "@/components/ui/label";
-import { Slider } from "@/components/ui/slider"; // Assuming Shadcn slider exists or input
+import { Slider } from "@/components/ui/slider";
 import InsightContainer from './InsightContainer';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { ChartSkeleton } from './ChartSkeleton';
@@ -46,6 +46,9 @@ export default function MortalityBurdenFeature({ isVisible, onNext, onPrev, stat
     const { topN, setTopN } = state;
     const { mortalityBurden2025 } = useAdvancedInsights();
     const { data, isLoading } = mortalityBurden2025(topN);
+
+    // Dynamic height calculation: Base 700px or 50px per item
+    const chartHeight = Math.max(700, topN * 50);
 
     if (!isVisible) return null;
 
@@ -87,28 +90,30 @@ export default function MortalityBurdenFeature({ isVisible, onNext, onPrev, stat
             {isLoading ? (
                 <ChartSkeleton />
             ) : (
-                <div className="h-full w-full min-h-[700px]">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <BarChart
-                            layout="vertical"
-                            data={data?.data}
-                            margin={{ top: 20, right: 30, left: 60, bottom: 5 }}
-                        >
-                            <CartesianGrid strokeDasharray="3 3" />
-                            <XAxis type="number" />
-                            <YAxis dataKey="country" type="category" width={100} tick={{ fontSize: 12 }} />
-                            <Tooltip content={<CustomTooltip />} />
-                            <Legend verticalAlign="top" height={36} />
-                            <Bar dataKey="mortality_per_100k" name="Deaths per 100k">
-                                {data?.data?.map((entry, index) => (
-                                    <Cell
-                                        key={`cell-${index}`}
-                                        fill={`rgba(255, 0, 0, ${0.4 + (entry.mortality_per_100k / (data.data[0]?.mortality_per_100k || 1)) * 0.6})`}
-                                    />
-                                ))}
-                            </Bar>
-                        </BarChart>
-                    </ResponsiveContainer>
+                <div className="w-full overflow-y-auto" style={{ height: '700px' }}> {/* Scrollable container */}
+                    <div style={{ height: `${chartHeight}px`, width: '100%' }}>
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart
+                                layout="vertical"
+                                data={data?.data}
+                                margin={{ top: 20, right: 30, left: 60, bottom: 5 }}
+                            >
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis type="number" />
+                                <YAxis dataKey="country" type="category" width={150} tick={{ fontSize: 12, width: 140 }} /> {/* Increased width for names */}
+                                <Tooltip content={<CustomTooltip />} />
+                                <Legend verticalAlign="top" height={36} />
+                                <Bar dataKey="mortality_per_100k" name="Deaths per 100k">
+                                    {data?.data?.map((entry, index) => (
+                                        <Cell
+                                            key={`cell-${index}`}
+                                            fill={`rgba(255, 0, 0, ${0.4 + (entry.mortality_per_100k / (data.data[0]?.mortality_per_100k || 1)) * 0.6})`}
+                                        />
+                                    ))}
+                                </Bar>
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
                 </div>
             )}
         </InsightContainer>

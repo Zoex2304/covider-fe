@@ -132,13 +132,13 @@ export default function DoublingTimeFeature({ isVisible, onNext, onPrev, state }
                                 height={80}
                                 tick={{ fontSize: 12 }}
                             />
-                            <YAxis domain={[0, 100]} label={{ value: 'Days to Double', angle: -90, position: 'insideLeft' }} />
+                            <YAxis domain={[0, 'auto']} label={{ value: 'Days to Double', angle: -90, position: 'insideLeft' }} />
                             <Tooltip content={<CustomChartTooltip />} />
                             <Legend verticalAlign="top" height={36} />
 
-                            <ReferenceLine y={7} stroke="#ef4444" label={{ value: "Critical (<7d)", position: 'right', fill: '#ef4444' }} />
-                            <ReferenceLine y={14} stroke="#f97316" label={{ value: "Fast (14d)", position: 'right', fill: '#f97316' }} />
-                            <ReferenceLine y={30} stroke="#16a34a" label={{ value: "Controlled (>30d)", position: 'right', fill: '#16a34a' }} />
+                            <ReferenceLine y={7} stroke="#ef4444" label={{ value: "Critical (<7d)", position: 'insideRight', fill: '#ef4444', dy: 10, fontSize: 10 }} />
+                            <ReferenceLine y={14} stroke="#f97316" label={{ value: "Fast (14d)", position: 'insideRight', fill: '#f97316', dy: -10, fontSize: 10 }} />
+                            <ReferenceLine y={30} stroke="#16a34a" label={{ value: "Control (>30d)", position: 'insideRight', fill: '#16a34a', dy: -20, fontSize: 10 }} />
 
                             {data?.data && Object.keys(data.data).map((country, index) => (
                                 <Line

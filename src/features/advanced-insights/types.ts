@@ -55,16 +55,23 @@ export interface MortalityBurdenResponse {
 }
 
 export interface WavePeriodicityResponse {
+    status: string;
     country: string;
     waves_detected: number;
     average_inter_wave_gap_days: number | null;
-    data: {
+    waves_info: {
         wave_number: number;
         peak_date: string;
         peak_value: number;
         trough_date: string | null;
+        trough_value: number | null;
         duration_days: number | null;
         inter_wave_gap: number | null;
+    }[];
+    daily_data: {
+        date: string;
+        value: number;
+        wave_number: number | null;
     }[];
 }
 
