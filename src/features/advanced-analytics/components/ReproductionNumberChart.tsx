@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/select";
 import LineChart from "@/components/charts/LineChart";
 import { Badge } from "@/components/ui/badge";
+import { THEME_COLORS } from "@/config/theme";
 
 export default function ReproductionNumberChart() {
   const [selectedCountry, setSelectedCountry] = useState("US");
@@ -78,7 +79,7 @@ export default function ReproductionNumberChart() {
               {
                 dataKey: "R_t_Smoothed",
                 name: "Reproduction Number",
-                color: "#ef4444",
+                color: THEME_COLORS.metrics.deaths,
               },
             ]}
             xAxisKey="Date"

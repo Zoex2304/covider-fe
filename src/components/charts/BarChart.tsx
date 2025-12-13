@@ -33,7 +33,7 @@ export default function BarChart({
   bars,
   xAxisKey,
   yAxisKey,
-  height = 400,
+  height = CHART_CONFIG.dimensions.defaultHeight,
   layout = "horizontal",
   xAxisFormatter,
   yAxisFormatter,
@@ -73,3 +73,4 @@ export default function BarChart({
     </ResponsiveContainer>
   );
 }
+

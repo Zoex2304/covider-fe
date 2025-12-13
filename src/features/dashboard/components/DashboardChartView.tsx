@@ -15,6 +15,7 @@ import AreaChart from "@/components/charts/AreaChart";
 import LoadingSpinner from "@/components/feedback/LoadingSpinner";
 import ErrorAlert from "@/components/feedback/ErrorAlert";
 import type { GlobalTimeSeriesResponse } from "@/features/countries/types/geographical";
+import { THEME_COLORS } from "@/config/theme";
 
 export default function DashboardChartView() {
   const { data, isLoading, error, refetch } = useTimeSeriesGlobal();
@@ -61,9 +62,9 @@ export default function DashboardChartView() {
             <LineChart
               data={chartData}
               lines={[
-                { dataKey: "confirmed", name: "Confirmed", color: "#3b82f6" },
-                { dataKey: "deaths", name: "Deaths", color: "#ef4444" },
-                { dataKey: "recovered", name: "Recovered", color: "#22c55e" },
+                { dataKey: "confirmed", name: "Confirmed", color: THEME_COLORS.metrics.confirmed },
+                { dataKey: "deaths", name: "Deaths", color: THEME_COLORS.metrics.deaths },
+                { dataKey: "recovered", name: "Recovered", color: THEME_COLORS.metrics.recovered },
               ]}
               xAxisKey="observationdate"
               xAxisFormatter={(value) =>
@@ -79,9 +80,9 @@ export default function DashboardChartView() {
             <AreaChart
               data={chartData}
               areas={[
-                { dataKey: "confirmed", name: "Confirmed", color: "#3b82f6" },
-                { dataKey: "deaths", name: "Deaths", color: "#ef4444" },
-                { dataKey: "recovered", name: "Recovered", color: "#22c55e" },
+                { dataKey: "confirmed", name: "Confirmed", color: THEME_COLORS.metrics.confirmed },
+                { dataKey: "deaths", name: "Deaths", color: THEME_COLORS.metrics.deaths },
+                { dataKey: "recovered", name: "Recovered", color: THEME_COLORS.metrics.recovered },
               ]}
               xAxisKey="observationdate"
               xAxisFormatter={(value) =>

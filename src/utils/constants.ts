@@ -1,6 +1,8 @@
 // ============================================================================
 // FILE: src/utils/constants.ts
 // ============================================================================
+import { THEME_COLORS } from '@/config/theme';
+
 export const APP_NAME = "COVID-19 Dashboard";
 export const APP_VERSION = "1.0.0";
 
@@ -19,12 +21,7 @@ export const METRIC_LABELS = {
   RecoveryRate: "Recovery Rate",
 } as const;
 
-export const METRIC_COLORS = {
-  Confirmed: "#3b82f6",
-  Deaths: "#ef4444",
-  Recovered: "#22c55e",
-  Active: "#f97316",
-} as const;
+export const METRIC_COLORS = THEME_COLORS.metrics;
 
 export const TABLE_PAGE_SIZES = [10, 20, 30, 40, 50] as const;
 

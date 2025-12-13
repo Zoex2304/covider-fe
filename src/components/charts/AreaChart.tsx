@@ -31,7 +31,7 @@ export default function AreaChart({
   data,
   areas,
   xAxisKey,
-  height = 400,
+  height = CHART_CONFIG.dimensions.defaultHeight,
   xAxisFormatter,
   yAxisFormatter,
 }: AreaChartProps) {
@@ -87,3 +87,4 @@ export default function AreaChart({
     </ResponsiveContainer>
   );
 }
+

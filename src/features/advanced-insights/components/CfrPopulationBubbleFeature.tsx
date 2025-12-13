@@ -17,6 +17,8 @@ import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { ChartSkeleton } from './ChartSkeleton';
 import type { EmptyState } from '../types/feature-states.types';
 import type { CFRBubbleResponse } from '../types';
+import { getRegionColor, THEME_COLORS } from '@/config/theme';
+import { CHART_CONFIG } from '@/config/chart.config';
 
 type BubbleDataPoint = CFRBubbleResponse['data'][0];
 
@@ -54,7 +56,7 @@ const CustomCfrLabel = (props: CustomCfrLabelProps) => {
                 y={-15}
                 width={payload.country.length * 7 + 10}
                 height={20}
-                fill="#fde047" // yellow-300
+                fill={THEME_COLORS.insights.bubble} // yellow-300
                 stroke="#000"
                 strokeWidth={0.5}
                 rx={2}
@@ -75,13 +77,13 @@ const CustomCfrLabel = (props: CustomCfrLabelProps) => {
     );
 };
 
-const REGION_COLORS = {
-    "Europe": "#3b82f6",   // Blue
-    "Asia": "#f97316",     // Orange
-    "Africa": "#22c55e",   // Green
-    "Americas": "#ef4444", // Red
-    "Oceania": "#a855f7",  // Purple
-    "Other": "#94a3b8"     // Grey
+const REGION_COLORS: Record<string, string> = {
+    "Europe": getRegionColor("Europe"),
+    "Asia": getRegionColor("Asia"),
+    "Africa": getRegionColor("Africa"),
+    "Americas": getRegionColor("Americas"),
+    "Oceania": getRegionColor("Oceania"),
+    "Other": getRegionColor("Other")
 };
 
 interface FeatureProps {
@@ -119,20 +121,13 @@ export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }
             // Safety: Log Scale X-Axis requires positive Population
             if (!item.population_2024 || item.population_2024 <= 0) return;
 
-            // Simple Region Mapping fallback if backend doesn't provide it strictly
-            // Assuming the new endpoint might provide region. 
-            // If not, we put everything in 'Other' or try to guess? 
-            // The User Screenshot shows "Europe", "Asia", "Africa", "Americas".
-            // Let's rely on item.region if available, else 'Other'.
+
             const region = item.region || 'Other';
 
             if (Object.prototype.hasOwnProperty.call(groups, region)) {
                 groups[region].push(item);
             } else {
-                // Determine region bucket dynamically if strictly needed, 
-                // but usually API provides it. If API doesn't have region,
-                // we might need to render single series or mock it.
-                // Checking previous types: `region?: string;` was added.
+
                 if (!groups['Other']) groups['Other'] = [];
                 groups['Other'].push(item);
             }
@@ -262,9 +257,9 @@ export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }
                                 <Scatter
                                     name="Highlighted"
                                     data={highlightedData}
-                                    fill="#ef4444"
+                                    fill={THEME_COLORS.semantic.error}
                                     stroke="#000"
-                                    strokeWidth={2}
+                                    strokeWidth={CHART_CONFIG.stroke.normal}
                                     shape="star"
                                     legendType="none" // Don't show in legend as a separate series
                                 >
@@ -272,7 +267,7 @@ export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }
                                     <LabelList
                                         dataKey="country"
                                         position="top"
-                                        style={{ fill: '#ef4444', fontWeight: 'bold' }}
+                                        style={{ fill: THEME_COLORS.semantic.error, fontWeight: 'bold' }}
                                     />
                                 </Scatter>
                             )}
@@ -283,3 +278,5 @@ export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }
         </InsightContainer>
     );
 }
+
+

@@ -9,7 +9,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { CHART_CONFIG } from "@/config/chart.config";
+import { CHART_CONFIG } from "@/config/chart.config";`nimport { THEME_COLORS } from "@/config/theme";
 
 interface PieChartProps {
   data: Array<{
@@ -28,14 +28,14 @@ const DEFAULT_COLORS = [
   CHART_CONFIG.colors.deaths,
   CHART_CONFIG.colors.recovered,
   CHART_CONFIG.colors.active,
-  "#8b5cf6",
-  "#ec4899",
-  "#f59e0b",
+  THEME_COLORS.chart.series5,
+  THEME_COLORS.chart.series6,
+  THEME_COLORS.chart.series4,
 ];
 
 export default function PieChart({
   data,
-  height = 400,
+  height = CHART_CONFIG.dimensions.defaultHeight,
   showLegend = true,
   innerRadius = 0,
   outerRadius = 100,
@@ -69,3 +69,5 @@ export default function PieChart({
     </ResponsiveContainer>
   );
 }
+
+

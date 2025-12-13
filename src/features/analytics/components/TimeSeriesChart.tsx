@@ -24,6 +24,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { THEME_COLORS } from "@/config/theme";
+import { CHART_CONFIG } from '@/config/chart.config';
 
 export default function TimeSeriesChart() {
   const [metric, setMetric] = useState("all");
@@ -59,7 +61,7 @@ export default function TimeSeriesChart() {
         </div>
       }
     >
-      <ResponsiveContainer width="100%" height={400}>
+      <ResponsiveContainer width="100%" height={CHART_CONFIG.dimensions.defaultHeight}>
         <LineChart data={timeSeriesData}>
           <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
           <XAxis
@@ -86,8 +88,8 @@ export default function TimeSeriesChart() {
             <Line
               type="monotone"
               dataKey="confirmed"
-              stroke="#3b82f6"
-              strokeWidth={2}
+              stroke={THEME_COLORS.metrics.confirmed}
+              strokeWidth={CHART_CONFIG.stroke.normal}
               dot={false}
             />
           )}
@@ -95,8 +97,8 @@ export default function TimeSeriesChart() {
             <Line
               type="monotone"
               dataKey="deaths"
-              stroke="#ef4444"
-              strokeWidth={2}
+              stroke={THEME_COLORS.metrics.deaths}
+              strokeWidth={CHART_CONFIG.stroke.normal}
               dot={false}
             />
           )}
@@ -104,8 +106,8 @@ export default function TimeSeriesChart() {
             <Line
               type="monotone"
               dataKey="recovered"
-              stroke="#22c55e"
-              strokeWidth={2}
+              stroke={THEME_COLORS.metrics.recovered}
+              strokeWidth={CHART_CONFIG.stroke.normal}
               dot={false}
             />
           )}
@@ -113,8 +115,8 @@ export default function TimeSeriesChart() {
             <Line
               type="monotone"
               dataKey="active"
-              stroke="#f97316"
-              strokeWidth={2}
+              stroke={THEME_COLORS.metrics.active}
+              strokeWidth={CHART_CONFIG.stroke.normal}
               dot={false}
             />
           )}
@@ -123,3 +125,5 @@ export default function TimeSeriesChart() {
     </ChartContainer>
   );
 }
+
+

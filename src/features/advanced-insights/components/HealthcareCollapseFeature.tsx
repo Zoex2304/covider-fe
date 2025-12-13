@@ -21,6 +21,8 @@ import InsightContainer from './InsightContainer';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { CustomChartTooltip } from './CustomChartTooltip';
 import { ChartSkeleton } from './ChartSkeleton';
+import { THEME_COLORS } from '@/config/theme';
+import { CHART_CONFIG } from '@/config/chart.config';
 
 
 
@@ -102,33 +104,33 @@ export default function HealthcareCollapseFeature({ isVisible, onNext, onPrev, s
                                 angle={-45}
                                 textAnchor="end"
                                 height={80}
-                                tick={{ fontSize: 12 }}
+                                tick={{ fontSize: CHART_CONFIG.font.normal }}
                             />
                             <YAxis yAxisId="left" label={{ value: 'CFR (%)', angle: -90, position: 'insideLeft' }} />
                             <YAxis yAxisId="right" orientation="right" label={{ value: 'Confirmed Cases', angle: 90, position: 'insideRight' }} />
                             <Tooltip content={<CustomChartTooltip />} />
                             <Legend verticalAlign="top" height={36} />
 
-                            <Bar yAxisId="right" dataKey="confirmed" fill="#8884d8" opacity={0.3} barSize={20} name="Confirmed Cases" />
+                            <Bar yAxisId="right" dataKey="confirmed" fill={THEME_COLORS.chart.series1} opacity={CHART_CONFIG.opacity.light} barSize={20} name="Confirmed Cases" />
 
                             <Area
                                 yAxisId="left"
                                 type="monotone"
                                 dataKey="collapse_cfr"
                                 stroke="none"
-                                fill="#ef4444"
+                                fill={THEME_COLORS.semantic.error}
                                 fillOpacity={0.5}
                                 connectNulls={false}
                                 name="Collapse Risk Zone"
                             />
 
-                            <Line yAxisId="left" type="monotone" dataKey="cfr_ma" stroke="#2563eb" strokeWidth={3} name="CFR (7d MA)" dot={false} />
+                            <Line yAxisId="left" type="monotone" dataKey="cfr_ma" stroke={THEME_COLORS.metrics.confirmed} strokeWidth={CHART_CONFIG.stroke.thick} name="CFR (7d MA)" dot={false} />
 
                             {data && (
-                                <ReferenceLine yAxisId="left" y={data.baseline_cfr} stroke="#16a34a" strokeDasharray="3 3" label="Baseline" />
+                                <ReferenceLine yAxisId="left" y={data.baseline_cfr} stroke={THEME_COLORS.insights.baseline} strokeDasharray="3 3" label="Baseline" />
                             )}
 
-                            <Scatter yAxisId="left" dataKey="collapse_cfr" fill="#dc2626" shape="circle" name="Collapse Signal" />
+                            <Scatter yAxisId="left" dataKey="collapse_cfr" fill={THEME_COLORS.semantic.error} shape="circle" name="Collapse Signal" />
 
                         </ComposedChart>
                     </ResponsiveContainer>
@@ -137,3 +139,5 @@ export default function HealthcareCollapseFeature({ isVisible, onNext, onPrev, s
         </InsightContainer>
     );
 }
+
+

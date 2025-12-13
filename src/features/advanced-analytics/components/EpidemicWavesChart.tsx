@@ -15,6 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import LineChart from "@/components/charts/LineChart";
+import { THEME_COLORS } from "@/config/theme";
 
 export default function EpidemicWavesChart() {
   const [selectedCountry, setSelectedCountry] = useState("US");
@@ -75,7 +76,7 @@ export default function EpidemicWavesChart() {
               {
                 dataKey: "MovingAverage",
                 name: "7-Day Average",
-                color: "#3b82f6",
+                color: THEME_COLORS.metrics.confirmed,
               },
             ]}
             xAxisKey="Date"

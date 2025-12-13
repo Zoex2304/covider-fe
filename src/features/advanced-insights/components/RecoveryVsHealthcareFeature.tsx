@@ -79,10 +79,10 @@ export default function RecoveryVsHealthcareFeature({ isVisible, onNext, onPrev,
     // Combine all countries for the scatter plot
     const allCountries = useMemo(() => {
         return response ? [
-            ...response.elite_performers.countries.map(c => ({ ...c, type: 'Elite', color: '#16a34a' })),
-            ...response.fast_but_weak_healthcare.countries.map(c => ({ ...c, type: 'Fast/Weak', color: '#f59e0b' })),
-            ...response.slow_but_strong_healthcare.countries.map(c => ({ ...c, type: 'Slow/Strong', color: '#3b82f6' })),
-            ...response.needs_improvement.countries.map(c => ({ ...c, type: 'Needs Improvement', color: '#ef4444' }))
+            ...response.elite_performers.countries.map(c => ({ ...c, type: 'Elite', color: THEME_COLORS.insights.baseline })),
+            ...response.fast_but_weak_healthcare.countries.map(c => ({ ...c, type: 'Fast/Weak', color: THEME_COLORS.semantic.warning })),
+            ...response.slow_but_strong_healthcare.countries.map(c => ({ ...c, type: 'Slow/Strong', color: THEME_COLORS.metrics.confirmed })),
+            ...response.needs_improvement.countries.map(c => ({ ...c, type: 'Needs Improvement', color: THEME_COLORS.semantic.error }))
         ] : [];
     }, [response]);
 
@@ -204,7 +204,7 @@ export default function RecoveryVsHealthcareFeature({ isVisible, onNext, onPrev,
                                 </>
                             )}
 
-                            <Scatter name="Countries" data={allCountries} fill="#8884d8">
+                            <Scatter name="Countries" data={allCountries} fill={THEME_COLORS.chart.series1}>
                                 {allCountries.map((entry, index) => (
                                     <Cell key={`cell-${index}`} fill={entry.color} />
                                 ))}
@@ -214,7 +214,7 @@ export default function RecoveryVsHealthcareFeature({ isVisible, onNext, onPrev,
                                 <Scatter
                                     name="Highlighted"
                                     data={highlightedData}
-                                    fill="#ef4444"
+                                    fill={THEME_COLORS.semantic.error}
                                     stroke="#000"
                                     strokeWidth={2}
                                     shape="star"
@@ -223,7 +223,7 @@ export default function RecoveryVsHealthcareFeature({ isVisible, onNext, onPrev,
                                     <LabelList
                                         dataKey="country"
                                         position="top"
-                                        style={{ fill: '#ef4444', fontWeight: 'bold' }}
+                                        style={{ fill: THEME_COLORS.semantic.error, fontWeight: 'bold' }}
                                     />
                                 </Scatter>
                             )}

@@ -24,6 +24,8 @@ import { CustomChartTooltip } from './CustomChartTooltip';
 import { ChartSkeleton } from './ChartSkeleton';
 import type { SingleCountryState } from '../types/feature-states.types';
 import type { CountryStats } from '../types';
+import { THEME_COLORS } from '@/config/theme';
+import { CHART_CONFIG } from '@/config/chart.config';
 
 interface FeatureProps {
     isVisible: boolean;
@@ -84,11 +86,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
 
     // Helper to generate reference areas for waves
     const waveRegions = waveInfo.map((wave) => {
-        // Find start and end date from daily_data matching this wave_number
-        // Optimally, backend would send start/end, but we can compute or estimate.
-        // Or simpler: Plot the colored line segments?
-        // Let's use ReferenceArea for clarity if we can find boundaries.
-        // Simple approximation: Filter daily_data by wave_number
+
         const wavePoints = dailyData.filter(d => d.wave_number === wave.wave_number);
         if (wavePoints.length === 0) return null;
         return {
@@ -117,7 +115,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
                             <h4 className="font-semibold text-sm mb-2 text-center text-muted-foreground">Wave Detection Timeline</h4>
                             <ResponsiveContainer width="100%" height={350}>
                                 <ComposedChart data={dailyData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
-                                    <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                                    <CartesianGrid strokeDasharray="3 3" opacity={CHART_CONFIG.opacity.light} />
                                     <XAxis
                                         dataKey="date"
                                         type="category"
@@ -126,7 +124,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
                                         angle={-45}
                                         textAnchor="end"
                                         height={80}
-                                        tick={{ fontSize: 10 }}
+                                        tick={{ fontSize: CHART_CONFIG.font.small }}
                                         minTickGap={30}
                                     />
                                     <YAxis dataKey="value" label={{ value: 'Daily Cases', angle: -90, position: 'insideLeft' }} />
@@ -135,7 +133,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
 
                                     {/* Shaded Areas for Waves - Cycling Colors */}
                                     {waveRegions.map((region, idx) => {
-                                        const colors = ['#FFF9C4', '#FFCCBC', '#FFE0B2'];
+                                        const colors = [THEME_COLORS.insights.warning, THEME_COLORS.semantic.warning, THEME_COLORS.insights.bubble];
                                         const color = colors[idx % colors.length];
                                         return region && (
                                             <ReferenceArea
@@ -145,7 +143,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
                                                 fill={color}
                                                 fillOpacity={0.4}
                                                 ifOverflow="extendDomain"
-                                                label={{ value: region.label, position: 'insideTop', fill: '#333', fontSize: 12, fontWeight: 'bold' }}
+                                                label={{ value: region.label, position: 'insideTop', fill: THEME_COLORS.semantic.neutral, fontSize: CHART_CONFIG.font.normal, fontWeight: 'bold' }}
                                             />
                                         );
                                     })}
@@ -163,7 +161,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
                                         type="monotone"
                                         dataKey="ma7"
                                         name="Cases (7-day MA)"
-                                        stroke="#1F2937"
+                                        stroke={THEME_COLORS.semantic.neutral}
                                         strokeWidth={2.5}
                                         dot={false}
                                     />
@@ -178,7 +176,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
                                         }))}
                                         name="Peaks"
                                         dataKey="value"
-                                        fill="#F97316"
+                                        fill={THEME_COLORS.metrics.active}
                                         shape="triangle"
                                         legendType="triangle"
                                     >
@@ -187,7 +185,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
                                             position="top"
                                             style={{
                                                 fill: 'hsl(var(--foreground))', // Dynamic theme color
-                                                fontSize: 10,
+                                                fontSize: CHART_CONFIG.font.small,
                                                 fontWeight: 'bold',
                                             }}
                                             offset={10}
@@ -203,7 +201,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
                                         }))}
                                         name="Troughs"
                                         dataKey="value"
-                                        fill="#22C55E"
+                                        fill={THEME_COLORS.metrics.recovered}
                                         shape="triangle"
                                         legendType="triangle"
                                     >
@@ -222,16 +220,16 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
                                 <h4 className="font-semibold text-sm mb-2 text-center text-muted-foreground">Wave Duration</h4>
                                 <ResponsiveContainer width="100%" height={200}>
                                     <BarChart data={waveInfo} margin={{ top: 20, right: 20, left: 10, bottom: 20 }}>
-                                        <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                                        <CartesianGrid strokeDasharray="3 3" opacity={CHART_CONFIG.opacity.light} />
                                         <XAxis dataKey="wave_number" label={{ value: 'Wave #', position: 'insideBottom', offset: -10 }} />
                                         <YAxis label={{ value: 'Days', angle: -90, position: 'insideLeft' }} />
                                         <Tooltip content={<CustomChartTooltip />} />
-                                        <Bar dataKey="duration_days" name="Duration (Days)" fill="#60A5FA" radius={[4, 4, 0, 0]}>
+                                        <Bar dataKey="duration_days" name="Duration (Days)" fill={THEME_COLORS.metrics.confirmed} radius={[4, 4, 0, 0]}>
                                             <LabelList
                                                 dataKey="duration_days"
                                                 position="top"
                                                 formatter={(val: number) => `${val}d`}
-                                                style={{ fill: 'hsl(var(--foreground))', fontSize: 12, fontWeight: 'bold' }}
+                                                style={{ fill: 'hsl(var(--foreground))', fontSize: CHART_CONFIG.font.normal, fontWeight: 'bold' }}
                                             />
                                         </Bar>
                                     </BarChart>
@@ -243,17 +241,17 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
                                 <h4 className="font-semibold text-sm mb-2 text-center text-muted-foreground">Inter-Wave Gaps</h4>
                                 <ResponsiveContainer width="100%" height={200}>
                                     <BarChart data={waveInfo} margin={{ top: 20, right: 20, left: 10, bottom: 20 }}>
-                                        <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
+                                        <CartesianGrid strokeDasharray="3 3" opacity={CHART_CONFIG.opacity.light} />
                                         <XAxis dataKey="wave_number" label={{ value: 'Wave #', position: 'insideBottom', offset: -10 }} />
                                         <YAxis label={{ value: 'Days', angle: -90, position: 'insideLeft' }} />
                                         <Tooltip content={<CustomChartTooltip />} />
-                                        <ReferenceLine y={response?.average_inter_wave_gap_days || 0} stroke="#EF4444" strokeWidth={2} strokeDasharray="5 5" label={{ value: `Avg: ${response?.average_inter_wave_gap_days?.toFixed(0)}d`, position: 'right', fill: '#EF4444', fontSize: 11 }} />
-                                        <Bar dataKey="inter_wave_gap" name="Gap (Days)" fill="#FB923C" radius={[4, 4, 0, 0]}>
+                                        <ReferenceLine y={response?.average_inter_wave_gap_days || 0} stroke={THEME_COLORS.semantic.error} strokeWidth={CHART_CONFIG.stroke.normal} strokeDasharray="5 5" label={{ value: `Avg: ${response?.average_inter_wave_gap_days?.toFixed(0)}d`, position: 'right', fill: THEME_COLORS.semantic.error, fontSize: CHART_CONFIG.font.small }} />
+                                        <Bar dataKey="inter_wave_gap" name="Gap (Days)" fill={THEME_COLORS.metrics.active} radius={[4, 4, 0, 0]}>
                                             <LabelList
                                                 dataKey="inter_wave_gap"
                                                 position="top"
                                                 formatter={(val: number | null) => val ? `${val}d` : ''}
-                                                style={{ fill: 'hsl(var(--foreground))', fontSize: 12, fontWeight: 'bold' }}
+                                                style={{ fill: 'hsl(var(--foreground))', fontSize: CHART_CONFIG.font.normal, fontWeight: 'bold' }}
                                             />
                                         </Bar>
                                     </BarChart>
@@ -266,3 +264,5 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
         </InsightContainer>
     );
 }
+
+

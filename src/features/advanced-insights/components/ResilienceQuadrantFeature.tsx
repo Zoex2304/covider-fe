@@ -18,14 +18,16 @@ import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { ChartSkeleton } from './ChartSkeleton';
 import type { EmptyState } from '../types/feature-states.types';
 import type { ResilienceQuadrantResponse } from '../types';
+import { THEME_COLORS } from "@/config/theme";
+import { CHART_CONFIG } from '@/config/chart.config';
 
 type ResilienceDataPoint = ResilienceQuadrantResponse['data'][0];
 
 const QUADRANT_COLORS = {
-    "Safe Havens": "#2ecc71", // Green (Updated to match user snippet)
-    "Survivors": "#3498db",   // Blue (Updated)
-    "Overwhelmed": "#f1c40f", // Yellow (Updated)
-    "Collapse Zone": "#e74c3c" // Red (Updated)
+    "Safe Havens": THEME_COLORS.insights.safeHaven,
+    "Survivors": THEME_COLORS.insights.survivors,
+    "Overwhelmed": THEME_COLORS.insights.overwhelmed,
+    "Collapse Zone": THEME_COLORS.insights.collapseZone
 };
 
 interface CustomSmartLabelProps {
@@ -68,7 +70,7 @@ const CustomSmartLabel = (props: CustomSmartLabelProps) => {
     return (
         <g transform={`translate(${x},${y})`} style={{ pointerEvents: 'none' }}>
             {/* Guide line (optional) */}
-            <line x1={0} y1={0} x2={dx} y2={dy} stroke="#666" strokeWidth={1} opacity={0.5} />
+            <line x1={0} y1={0} x2={dx} y2={dy} stroke="#666" strokeWidth={CHART_CONFIG.stroke.thin} opacity={0.5} />
             {/* Text Label */}
             <text
                 x={dx}
@@ -258,9 +260,9 @@ export default function ResilienceQuadrantFeature({ isVisible, onNext, onPrev }:
                                 <Scatter
                                     name="Highlighted"
                                     data={highlightedData}
-                                    fill="#ef4444"
+                                    fill={THEME_COLORS.semantic.error}
                                     stroke="#000"
-                                    strokeWidth={2}
+                                    strokeWidth={CHART_CONFIG.stroke.normal}
                                     shape="star"
                                     legendType="none" // Don't show in legend as a separate series
                                 >
@@ -268,7 +270,7 @@ export default function ResilienceQuadrantFeature({ isVisible, onNext, onPrev }:
                                     <LabelList
                                         dataKey="country"
                                         position="top"
-                                        style={{ fill: '#ef4444', fontWeight: 'bold' }}
+                                        style={{ fill: THEME_COLORS.semantic.error, fontWeight: 'bold' }}
                                     />
                                 </Scatter>
                             )}
@@ -279,3 +281,5 @@ export default function ResilienceQuadrantFeature({ isVisible, onNext, onPrev }:
         </InsightContainer>
     );
 }
+
+

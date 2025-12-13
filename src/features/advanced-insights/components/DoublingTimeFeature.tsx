@@ -19,8 +19,10 @@ import { CustomChartTooltip } from "./CustomChartTooltip";
 import { ChartSkeleton } from "./ChartSkeleton";
 import type { MultiCountryState } from "../types/feature-states.types";
 import type { CountryStats } from "../types";
+import { getChartSeriesColors, THEME_COLORS } from "@/config/theme";
+import { CHART_CONFIG } from '@/config/chart.config';
 
-const COLORS = ["#8884d8", "#82ca9d", "#ffc658", "#ff7300", "#0088fe"];
+const COLORS = getChartSeriesColors();
 
 interface FeatureProps {
   isVisible: boolean;
@@ -155,7 +157,7 @@ export default function DoublingTimeFeature({
                 angle={-45}
                 textAnchor="end"
                 height={80}
-                tick={{ fontSize: 12 }}
+                tick={{ fontSize: CHART_CONFIG.font.normal }}
               />
               <YAxis
                 domain={[0, "auto"]}
@@ -170,35 +172,35 @@ export default function DoublingTimeFeature({
 
               <ReferenceLine
                 y={7}
-                stroke="#ef4444"
+                stroke={THEME_COLORS.semantic.error}
                 label={{
                   value: "Critical (<7d)",
                   position: "insideRight",
-                  fill: "#ef4444",
+                  fill: THEME_COLORS.semantic.error,
                   dy: 10,
-                  fontSize: 10,
+                  fontSize: CHART_CONFIG.font.small,
                 }}
               />
               <ReferenceLine
                 y={14}
-                stroke="#f97316"
+                stroke={THEME_COLORS.semantic.warning}
                 label={{
                   value: "Fast (14d)",
                   position: "insideRight",
-                  fill: "#f97316",
+                  fill: THEME_COLORS.semantic.warning,
                   dy: -10,
-                  fontSize: 10,
+                  fontSize: CHART_CONFIG.font.small,
                 }}
               />
               <ReferenceLine
                 y={30}
-                stroke="#16a34a"
+                stroke={THEME_COLORS.insights.baseline}
                 label={{
                   value: "Control (>30d)",
                   position: "insideRight",
-                  fill: "#16a34a",
+                  fill: THEME_COLORS.insights.baseline,
                   dy: -20,
-                  fontSize: 10,
+                  fontSize: CHART_CONFIG.font.small,
                 }}
               />
 
@@ -210,7 +212,7 @@ export default function DoublingTimeFeature({
                     dataKey={country}
                     stroke={COLORS[index % COLORS.length]}
                     dot={false}
-                    strokeWidth={2}
+                    strokeWidth={CHART_CONFIG.stroke.normal}
                   />
                 ))}
             </LineChart>
@@ -220,3 +222,5 @@ export default function DoublingTimeFeature({
     </InsightContainer>
   );
 }
+
+

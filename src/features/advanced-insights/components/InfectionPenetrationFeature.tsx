@@ -11,6 +11,7 @@ import {
     ReferenceLine
 } from 'recharts';
 import { useAdvancedInsights } from '../hooks/useAdvancedInsights';
+import { THEME_COLORS } from '@/config/theme';
 import { Slider } from "@/components/ui/slider";
 import { Label } from "@/components/ui/label";
 import InsightContainer from './InsightContainer';
@@ -89,11 +90,11 @@ export default function InfectionPenetrationFeature({ isVisible, onNext, onPrev,
                                 {data?.data?.map((entry, index) => (
                                     <Cell
                                         key={`cell-${index}`}
-                                        fill={entry.penetration_rate > 60 ? '#166534' : '#4682b4'}
+                                        fill={entry.penetration_rate > 60 ? THEME_COLORS.insights.penetrationHigh : THEME_COLORS.insights.penetrationLow}
                                     />
                                 ))}
                             </Bar>
-                            <ReferenceLine x={60} stroke="#ef4444" label="Herd Immunity (60%)" />
+                            <ReferenceLine x={60} stroke={THEME_COLORS.semantic.error} label="Herd Immunity (60%)" />
                         </BarChart>
                     </ResponsiveContainer>
                 </div>

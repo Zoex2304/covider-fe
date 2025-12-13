@@ -19,17 +19,19 @@ import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { ChartSkeleton } from './ChartSkeleton';
 import type { EmptyState } from '../types/feature-states.types';
 import type { PopulationImpactAnalysisResponse } from '../types';
+import { getRegionColor } from '@/config/theme';
+import { CHART_CONFIG } from '@/config/chart.config';
 
 type PopulationImpactDataPoint = PopulationImpactAnalysisResponse['data'][0];
 
 const CONTINENT_COLORS: Record<string, string> = {
-    "Asia": "#f97316",     // Orange
-    "Europe": "#3b82f6",   // Blue
-    "Africa": "#22c55e",   // Green
-    "North America": "#ef4444", // Red
-    "South America": "#ec4899", // Pink
-    "Oceania": "#a855f7",  // Purple
-    "Others": "#94a3b8"     // Grey
+    "Asia": getRegionColor("Asia"),
+    "Europe": getRegionColor("Europe"),
+    "Africa": getRegionColor("Africa"),
+    "North America": getRegionColor("North America"),
+    "South America": getRegionColor("South America"),
+    "Oceania": getRegionColor("Oceania"),
+    "Others": getRegionColor("Others")
 };
 
 interface FeatureProps {
@@ -80,8 +82,6 @@ export default function PopulationImpactAnalysisFeature({ isVisible, onNext, onP
             <div className="text-sm text-muted-foreground">
                 <p>{meta?.description || "Scatter plot analysis of population size vs mortality burden."}</p>
             </div>
-
-
 
             {statistics && (
                 <div className="bg-muted/50 p-3 rounded-md text-xs space-y-2">
@@ -202,15 +202,15 @@ export default function PopulationImpactAnalysisFeature({ isVisible, onNext, onP
                                 <Scatter
                                     name="Highlight"
                                     data={highlightedData}
-                                    fill="#ff0000"
+                                    fill={THEME_COLORS.semantic.error}
                                     stroke="#fff"
-                                    strokeWidth={2}
+                                    strokeWidth={CHART_CONFIG.stroke.normal}
                                     shape="circle" // Use a distinct shape or just larger circle via zAxis?
                                 >
                                     <LabelList
                                         dataKey="country"
                                         position="top"
-                                        style={{ fill: 'red', fontWeight: 'bold', fontSize: 12, textShadow: '0px 0px 4px white' }}
+                                        style={{ fill: 'red', fontWeight: 'bold', fontSize: CHART_CONFIG.font.normal, textShadow: '0px 0px 4px white' }}
                                     />
                                     {/* We can also force a cell to make it pulse or distinct */}
                                 </Scatter>
@@ -222,3 +222,6 @@ export default function PopulationImpactAnalysisFeature({ isVisible, onNext, onP
         </InsightContainer>
     );
 }
+
+
+

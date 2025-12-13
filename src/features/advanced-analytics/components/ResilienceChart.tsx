@@ -14,6 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import BarChart from "@/components/charts/BarChart";
+import { THEME_COLORS } from "@/config/theme";
 
 export default function ResilienceChart() {
   const [topN, setTopN] = useState(20);
@@ -58,7 +59,7 @@ export default function ResilienceChart() {
             {
               dataKey: "ResilienceIndex",
               name: "Resilience Score",
-              color: "#22c55e",
+              color: THEME_COLORS.metrics.recovered,
             },
           ]}
           yAxisKey="Country/Region"

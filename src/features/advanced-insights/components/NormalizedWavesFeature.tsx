@@ -18,16 +18,10 @@ import { CustomChartTooltip } from "./CustomChartTooltip";
 import { ChartSkeleton } from "./ChartSkeleton";
 import type { MultiCountryState } from "../types/feature-states.types";
 import type { CountryStats } from "../types";
+import { getChartSeriesColors } from "@/config/theme";
+import { CHART_CONFIG } from "@/config/chart.config";
 
-const COLORS = [
-  "#8884d8",
-  "#82ca9d",
-  "#ffc658",
-  "#ff7300",
-  "#0088fe",
-  "#ff0000",
-  "#00ff00",
-];
+const COLORS = getChartSeriesColors();
 
 interface FeatureProps {
   isVisible: boolean;
@@ -162,7 +156,7 @@ export default function NormalizedWavesFeature({
                 angle={-45}
                 textAnchor="end"
                 height={80}
-                tick={{ fontSize: 12 }}
+                tick={{ fontSize: CHART_CONFIG.font.normal }}
               />
               <YAxis
                 label={{
@@ -182,7 +176,7 @@ export default function NormalizedWavesFeature({
                     dataKey={country}
                     stroke={COLORS[index % COLORS.length]}
                     dot={false}
-                    strokeWidth={2}
+                    strokeWidth={CHART_CONFIG.stroke.normal}
                   />
                 ))}
             </LineChart>
@@ -192,3 +186,4 @@ export default function NormalizedWavesFeature({
     </InsightContainer>
   );
 }
+

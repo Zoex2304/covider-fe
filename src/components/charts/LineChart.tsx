@@ -41,12 +41,12 @@ interface CustomTooltipProps {
   valueFormatter?: (value: unknown) => string;
 }
 
-function CustomTooltip({ 
-  active, 
-  payload, 
-  label, 
-  labelFormatter, 
-  valueFormatter 
+function CustomTooltip({
+  active,
+  payload,
+  label,
+  labelFormatter,
+  valueFormatter
 }: CustomTooltipProps) {
   if (!active || !payload || payload.length === 0) {
     return null;
@@ -79,7 +79,7 @@ export default function LineChart({
   data,
   lines,
   xAxisKey,
-  height = 400,
+  height = CHART_CONFIG.dimensions.defaultHeight,
   xAxisFormatter,
   yAxisFormatter,
   tooltipFormatter,
@@ -110,7 +110,7 @@ export default function LineChart({
             dataKey={line.dataKey}
             name={line.name || line.dataKey}
             stroke={line.color || CHART_CONFIG.colors.confirmed}
-            strokeWidth={2}
+            strokeWidth={CHART_CONFIG.stroke.normal}
             dot={false}
             animationDuration={CHART_CONFIG.animation.duration}
           />

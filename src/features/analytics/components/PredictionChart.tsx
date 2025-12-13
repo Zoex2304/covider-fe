@@ -26,6 +26,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { TrendingUp, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { THEME_COLORS } from "@/config/theme";
+import { CHART_CONFIG } from '@/config/chart.config';
 
 export default function PredictionChart() {
   const [selectedCountry, setSelectedCountry] = useState("Andorra");
@@ -38,9 +40,9 @@ export default function PredictionChart() {
   // Filter countries based on search term
   const filteredCountries = useMemo(() => {
     const countries = countriesData?.countries || [];
-    
+
     if (!searchTerm) return countries;
-    
+
     return countries.filter((country: string) =>
       country.toLowerCase().includes(searchTerm.toLowerCase())
     );
@@ -87,7 +89,7 @@ export default function PredictionChart() {
                   />
                 </div>
               </div>
-              
+
               {/* Countries List - TAMPILKAN SEMUA atau hasil filter */}
               {filteredCountries.length > 0 ? (
                 filteredCountries.map((country: string) => (
@@ -102,7 +104,7 @@ export default function PredictionChart() {
               )}
             </SelectContent>
           </Select>
-          
+
           <Select
             value={days.toString()}
             onValueChange={(v) => setDays(Number(v))}
@@ -116,7 +118,7 @@ export default function PredictionChart() {
               <SelectItem value="30">30 Days</SelectItem>
             </SelectContent>
           </Select>
-          
+
           <Button variant="outline" size="sm" onClick={() => refetch()}>
             <TrendingUp className="mr-2 h-4 w-4" />
             Refresh
@@ -147,18 +149,18 @@ export default function PredictionChart() {
 
         {/* Chart */}
         {chartData.length > 0 ? (
-          <ResponsiveContainer width="100%" height={400}>
+          <ResponsiveContainer width="100%" height={CHART_CONFIG.dimensions.defaultHeight}>
             <LineChart data={chartData}>
               <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-              <XAxis 
-                dataKey="date" 
+              <XAxis
+                dataKey="date"
                 className="text-xs"
                 tick={{ fill: 'currentColor' }}
                 angle={-45}
                 textAnchor="end"
                 height={80}
               />
-              <YAxis 
+              <YAxis
                 className="text-xs"
                 tick={{ fill: 'currentColor' }}
                 tickFormatter={(value) => {
@@ -189,8 +191,8 @@ export default function PredictionChart() {
               <Line
                 type="monotone"
                 dataKey="actual"
-                stroke="#3b82f6"
-                strokeWidth={2}
+                stroke={THEME_COLORS.metrics.confirmed}
+                strokeWidth={CHART_CONFIG.stroke.normal}
                 name="Actual Cases"
                 dot={false}
                 connectNulls={false}
@@ -198,8 +200,8 @@ export default function PredictionChart() {
               <Line
                 type="monotone"
                 dataKey="predicted"
-                stroke="#f97316"
-                strokeWidth={2}
+                stroke={THEME_COLORS.metrics.active}
+                strokeWidth={CHART_CONFIG.stroke.normal}
                 strokeDasharray="5 5"
                 name="Predicted Cases"
                 dot={{ r: 3 }}
@@ -216,3 +218,4 @@ export default function PredictionChart() {
     </ChartContainer>
   );
 }
+

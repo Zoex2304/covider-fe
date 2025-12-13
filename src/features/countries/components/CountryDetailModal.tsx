@@ -32,6 +32,7 @@ import {
   Calendar
 } from "lucide-react";
 import type { CountryDetailResponse, TimeSeriesResponse } from "../types/geographical";
+import { THEME_COLORS } from "@/config/theme";
 
 interface CountryDetailModalProps {
   open: boolean;
@@ -120,7 +121,7 @@ export default function CountryDetailModal({
               className="relative rounded-lg overflow-hidden h-32 bg-cover bg-center"
               style={{
                 backgroundImage: countryData.image_url ? `url(${countryData.image_url})` : 'none',
-                backgroundColor: countryData.image_url ? 'transparent' : '#f3f4f6'
+                backgroundColor: countryData.image_url ? 'transparent' : 'hsl(var(--muted))'
               }}
             >
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
@@ -334,7 +335,7 @@ export default function CountryDetailModal({
                               <Line
                                 type="monotone"
                                 dataKey="confirmed"
-                                stroke="#3b82f6"
+                                stroke={THEME_COLORS.metrics.confirmed}
                                 strokeWidth={2}
                                 name="Confirmed"
                                 dot={false}
@@ -342,7 +343,7 @@ export default function CountryDetailModal({
                               <Line
                                 type="monotone"
                                 dataKey="deaths"
-                                stroke="#ef4444"
+                                stroke={THEME_COLORS.metrics.deaths}
                                 strokeWidth={2}
                                 name="Deaths"
                                 dot={false}
@@ -350,7 +351,7 @@ export default function CountryDetailModal({
                               <Line
                                 type="monotone"
                                 dataKey="recovered"
-                                stroke="#22c55e"
+                                stroke={THEME_COLORS.metrics.recovered}
                                 strokeWidth={2}
                                 name="Recovered"
                                 dot={false}
@@ -383,17 +384,17 @@ export default function CountryDetailModal({
                                 {
                                   name: 'Active',
                                   value: countryData.active,
-                                  fill: '#f97316'
+                                  fill: THEME_COLORS.metrics.active
                                 },
                                 {
                                   name: 'Recovered',
                                   value: countryData.recovered,
-                                  fill: '#22c55e'
+                                  fill: THEME_COLORS.metrics.recovered
                                 },
                                 {
                                   name: 'Deaths',
                                   value: countryData.deaths,
-                                  fill: '#ef4444'
+                                  fill: THEME_COLORS.metrics.deaths
                                 }
                               ]}
                             >
@@ -422,3 +423,4 @@ export default function CountryDetailModal({
     </BaseModal>
   );
 }
+

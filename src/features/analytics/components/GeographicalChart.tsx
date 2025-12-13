@@ -4,6 +4,8 @@
 import { useState, useMemo } from 'react';
 import ChartContainer from '@/components/charts/ChartContainer';
 import { useTopCountries } from '@/services/queries/countryQueries';
+import { getMetricColor } from '@/config/theme';
+import { CHART_CONFIG } from '@/config/chart.config';
 import {
   BarChart,
   Bar,
@@ -43,16 +45,8 @@ export default function GeographicalChart() {
       }));
   }, [data, metric]);
 
-  // Warna berbeda untuk setiap metric
-  const getBarColor = () => {
-    switch (metric) {
-      case 'confirmed': return '#3b82f6'; // blue
-      case 'deaths': return '#ef4444'; // red
-      case 'recovered': return '#10b981'; // green
-      case 'active': return '#f59e0b'; // amber
-      default: return '#3b82f6';
-    }
-  };
+  // Get color for metric using centralized theme
+  const barColor = getMetricColor(metric);
 
   console.log('🔍 GeographicalChart Debug:', {
     metric,
@@ -102,7 +96,7 @@ export default function GeographicalChart() {
       </div>
 
       {/* Horizontal Bar Chart */}
-      <ResponsiveContainer width="100%" height={500}>
+      <ResponsiveContainer width="100%" height={CHART_CONFIG.dimensions.mediumHeight}>
         <BarChart
           data={chartData}
           layout="horizontal"
@@ -118,7 +112,7 @@ export default function GeographicalChart() {
             textAnchor="end"
             height={80}
             interval={0} // Tampilkan semua label
-            tick={{ fontSize: 11 }}
+            tick={{ fontSize: CHART_CONFIG.font.small }}
           />
           <YAxis
             type="number"
@@ -153,7 +147,7 @@ export default function GeographicalChart() {
           <Legend />
           <Bar
             dataKey={metric}
-            fill={getBarColor()}
+            fill={barColor}
             radius={[4, 4, 0, 0]}
             name={metric}
           />
@@ -210,3 +204,4 @@ export default function GeographicalChart() {
     </ChartContainer>
   );
 }
+
