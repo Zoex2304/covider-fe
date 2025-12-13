@@ -1,8 +1,8 @@
 // ============================================================================
 // FILE: src/features/reports/services/ReportOperationsService.ts
 // ============================================================================
-import { apiClient } from '@/services/api/client';
-import { ReportDataTransformer } from './ReportDataTransformer';
+import { apiClient } from "@/services/api/client";
+import { ReportDataTransformer } from "./ReportDataTransformer";
 
 // Define interfaces di sini karena export dari ReportDataTransformer bermasalah
 export interface ReportEndpointData {
@@ -43,20 +43,20 @@ export class ReportOperationsService {
   ): Promise<DownloadResult> {
     try {
       const response = await apiClient.get(endpointData.url, {
-        responseType: 'blob',
-        timeout: 30000, // 30 seconds timeout
+        responseType: "blob",
+        timeout: 0, // 30 seconds timeout
       });
 
       if (!response.data) {
-        throw new Error('No data received from server');
+        throw new Error("No data received from server");
       }
 
       // Create blob and download
-      const blob = new Blob([response.data], { type: 'image/png' });
+      const blob = new Blob([response.data], { type: "image/png" });
       const blobUrl = window.URL.createObjectURL(blob);
-      
+
       // Trigger download
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = blobUrl;
       link.download = endpointData.filename;
       document.body.appendChild(link);
@@ -74,7 +74,7 @@ export class ReportOperationsService {
         blobUrl,
       };
     } catch (error) {
-      console.error('Download failed:', error);
+      console.error("Download failed:", error);
       return {
         success: false,
         filename: endpointData.filename,
@@ -89,16 +89,16 @@ export class ReportOperationsService {
   async viewReport(endpointData: ReportEndpointData): Promise<ViewResult> {
     try {
       const response = await apiClient.get(endpointData.url, {
-        responseType: 'blob',
-        timeout: 30000,
+        responseType: "blob",
+        timeout: 0,
       });
 
       if (!response.data) {
-        throw new Error('No image data received');
+        throw new Error("No image data received");
       }
 
       // Create object URL for viewing
-      const blob = new Blob([response.data], { type: 'image/png' });
+      const blob = new Blob([response.data], { type: "image/png" });
       const imageUrl = URL.createObjectURL(blob);
 
       return {
@@ -106,7 +106,7 @@ export class ReportOperationsService {
         imageUrl,
       };
     } catch (error) {
-      console.error('View report failed:', error);
+      console.error("View report failed:", error);
       return {
         success: false,
         error: this.getErrorMessage(error),
@@ -119,11 +119,11 @@ export class ReportOperationsService {
    */
   async previewReport(endpointData: ReportEndpointData): Promise<Blob> {
     const response = await apiClient.get(endpointData.url, {
-      responseType: 'blob',
+      responseType: "blob",
     });
 
     if (!response.data) {
-      throw new Error('No preview data received');
+      throw new Error("No preview data received");
     }
 
     return response.data;
@@ -137,16 +137,16 @@ export class ReportOperationsService {
     type: string;
     lastModified?: string;
   }> {
-    const response = await fetch(endpointData.url, { method: 'HEAD' });
-    
+    const response = await fetch(endpointData.url, { method: "HEAD" });
+
     if (!response.ok) {
-      throw new Error('Failed to fetch report metadata');
+      throw new Error("Failed to fetch report metadata");
     }
 
     return {
-      size: parseInt(response.headers.get('content-length') || '0', 10),
-      type: response.headers.get('content-type') || 'image/png',
-      lastModified: response.headers.get('last-modified') || undefined,
+      size: parseInt(response.headers.get("content-length") || "0", 10),
+      type: response.headers.get("content-type") || "image/png",
+      lastModified: response.headers.get("last-modified") || undefined,
     };
   }
 
@@ -161,9 +161,9 @@ export class ReportOperationsService {
     for (const report of reports) {
       const result = await this.downloadReport(report);
       results.push(result);
-      
+
       // Small delay between downloads to avoid overwhelming the server
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await new Promise((resolve) => setTimeout(resolve, 500));
     }
 
     return results;
@@ -173,7 +173,7 @@ export class ReportOperationsService {
    * Clean up blob URLs to prevent memory leaks
    */
   cleanupBlobUrl(blobUrl: string): void {
-    if (blobUrl.startsWith('blob:')) {
+    if (blobUrl.startsWith("blob:")) {
       URL.revokeObjectURL(blobUrl);
     }
   }
@@ -185,12 +185,12 @@ export class ReportOperationsService {
     if (error instanceof Error) {
       return error.message;
     }
-    
-    if (typeof error === 'string') {
+
+    if (typeof error === "string") {
       return error;
     }
-    
-    return 'An unknown error occurred';
+
+    return "An unknown error occurred";
   }
 
   // Getter for transformer

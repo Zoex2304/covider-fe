@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
     ScatterChart,
     Scatter,
@@ -82,6 +82,14 @@ interface FeatureProps {
 export default function ResilienceQuadrantFeature({ isVisible, onNext, onPrev }: FeatureProps) {
     const { resilienceQuadrant } = useAdvancedInsights();
     const { data, isLoading } = resilienceQuadrant();
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const highlightedData = useMemo(() => {
+        if (!searchQuery || !data?.data) return [];
+        return data.data.filter(d =>
+            d.country.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+    }, [searchQuery, data]);
 
     const { series, medianCases, medianDeaths } = useMemo(() => {
         if (!data?.data) return { series: {}, medianCases: 0, medianDeaths: 0 };
@@ -146,6 +154,12 @@ export default function ResilienceQuadrantFeature({ isVisible, onNext, onPrev }:
         format: 'chart'
     });
 
+    const searchConfig = {
+        query: searchQuery,
+        onQueryChange: setSearchQuery,
+        placeholder: "Search Country"
+    };
+
     return (
         <InsightContainer
             title="Resilience Quadrant"
@@ -154,6 +168,7 @@ export default function ResilienceQuadrantFeature({ isVisible, onNext, onPrev }:
             pngUrl={pngUrl}
             onNext={onNext}
             onPrev={onPrev}
+            searchConfig={searchConfig}
         >
             <div className="h-full w-full min-h-[600px]">
                 {isLoading ? (
@@ -224,6 +239,25 @@ export default function ResilienceQuadrantFeature({ isVisible, onNext, onPrev }:
                                     <LabelList dataKey="country" content={<CustomSmartLabel />} />
                                 </Scatter>
                             ))}
+                            {/* Highlighted Data Scatter Layer */}
+                            {highlightedData.length > 0 && (
+                                <Scatter
+                                    name="Highlighted"
+                                    data={highlightedData}
+                                    fill="#ef4444"
+                                    stroke="#000"
+                                    strokeWidth={2}
+                                    shape="star"
+                                    legendType="none" // Don't show in legend as a separate series
+                                >
+                                    {/* Always show label for highlighted items */}
+                                    <LabelList
+                                        dataKey="country"
+                                        position="top"
+                                        style={{ fill: '#ef4444', fontWeight: 'bold' }}
+                                    />
+                                </Scatter>
+                            )}
                         </ScatterChart>
                     </ResponsiveContainer>
                 )}

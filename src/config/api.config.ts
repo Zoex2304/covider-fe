@@ -3,7 +3,7 @@
 // ============================================================================
 export const API_CONFIG = {
   BASE_URL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000",
-  TIMEOUT: 30000,
+  timeout: 0,
   RETRY_ATTEMPTS: 1,
   RETRY_DELAY: 1000,
 } as const;

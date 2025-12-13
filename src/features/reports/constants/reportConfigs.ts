@@ -212,6 +212,6 @@ export const DYNAMIC_REPORTS: ReadonlyArray<DynamicReport> = [
   },
 ] as const;
 
-export const API_TIMEOUT = 30000; // 30 seconds
+export const API_TIMEOUT = 0; // 30 seconds
 export const DOWNLOAD_DELAY = 500; // Delay between batch downloads
 export const BLOB_CLEANUP_DELAY = 1000; // Delay before cleaning up blob URLs

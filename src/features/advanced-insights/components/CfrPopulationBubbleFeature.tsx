@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import {
     ScatterChart,
     Scatter,
@@ -80,6 +80,14 @@ interface FeatureProps {
 export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }: FeatureProps) {
     const { cfrPopulationBubble } = useAdvancedInsights();
     const { data, isLoading } = cfrPopulationBubble();
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const highlightedData = useMemo(() => {
+        if (!searchQuery || !data?.data) return [];
+        return data.data.filter(d =>
+            d.country.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+    }, [searchQuery, data]);
 
     const groupedData = useMemo(() => {
         if (!data?.data) return {};
@@ -149,6 +157,12 @@ export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }
         format: 'chart'
     });
 
+    const searchConfig = {
+        query: searchQuery,
+        onQueryChange: setSearchQuery,
+        placeholder: "Search Country"
+    };
+
     return (
         <InsightContainer
             title="Case Fatality Rate vs Population"
@@ -157,6 +171,7 @@ export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }
             pngUrl={pngUrl}
             onNext={onNext}
             onPrev={onPrev}
+            searchConfig={searchConfig}
         >
             <div className="h-full w-full min-h-[600px]">
                 {isLoading ? (
@@ -228,6 +243,25 @@ export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }
                                     <LabelList dataKey="country" content={<CustomCfrLabel />} />
                                 </Scatter>
                             ))}
+                            {/* Highlighted Data Scatter Layer */}
+                            {highlightedData.length > 0 && (
+                                <Scatter
+                                    name="Highlighted"
+                                    data={highlightedData}
+                                    fill="#ef4444"
+                                    stroke="#000"
+                                    strokeWidth={2}
+                                    shape="star"
+                                    legendType="none" // Don't show in legend as a separate series
+                                >
+                                    {/* Always show label for highlighted items */}
+                                    <LabelList
+                                        dataKey="country"
+                                        position="top"
+                                        style={{ fill: '#ef4444', fontWeight: 'bold' }}
+                                    />
+                                </Scatter>
+                            )}
                         </ScatterChart>
                     </ResponsiveContainer>
                 )}

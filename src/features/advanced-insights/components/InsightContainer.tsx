@@ -1,11 +1,10 @@
-import { ReactNode, useState, useEffect } from 'react';
+import { ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { ChevronLeft, ChevronRight, Settings, Image as ImageIcon } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Settings, Image as ImageIcon, RefreshCw } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
-import { apiClient } from '@/services/api/client';
+import { useImageGeneration } from '../context/ImageGenerationContext';
 
 interface InsightContainerProps {
     title: string;
@@ -17,6 +16,12 @@ interface InsightContainerProps {
     onPrev?: () => void;
     hasPrev?: boolean;
     hasNext?: boolean;
+    searchConfig?: {
+        query: string;
+        onQueryChange: (query: string) => void;
+        placeholder?: string;
+    };
+    headerActions?: ReactNode; // Keep for other potential actions, but Search has priority
 }
 
 export default function InsightContainer({
@@ -29,7 +34,13 @@ export default function InsightContainer({
     onPrev,
     hasPrev = true,
     hasNext = true,
+    searchConfig,
+    headerActions,
 }: InsightContainerProps) {
+    // Access Global Generation Context
+    const { jobs, generateImage } = useImageGeneration();
+    const job = jobs[pngUrl] || { status: 'idle' };
+
     // Modal States
     const [isConfigOpen, setIsConfigOpen] = useState(false);
     const [isPngPreviewOpen, setIsPngPreviewOpen] = useState(false);
@@ -37,45 +48,16 @@ export default function InsightContainer({
     // Track if we are in "Generate PNG" mode or just "Settings" mode
     const [isGeneratingPng, setIsGeneratingPng] = useState(false);
 
-    // States for PNG generation
-    const [isLoadingImage, setIsLoadingImage] = useState(false);
-    const [activePngUrl, setActivePngUrl] = useState('');
-    const [generationError, setGenerationError] = useState<string | null>(null);
-
-    // Helper to fetch Blob
-    const fetchAndDisplayPng = async () => {
-        try {
-            setIsLoadingImage(true);
-            setGenerationError(null);
-
-            // Revoke previous URL to avoid memory leaks
-            if (activePngUrl) {
-                URL.revokeObjectURL(activePngUrl);
-                setActivePngUrl('');
-            }
-
-            // Use apiClient to fetch the blob
-            // pngUrl contains the relative path like '/api/v1/...'
-            const response = await apiClient.get(pngUrl, {
-                responseType: 'blob',
-                timeout: 0, // No timeout as requested
-            });
-
-            const blob = response.data;
-            if (!(blob instanceof Blob)) {
-                throw new Error("Invalid response type. Expected a file.");
-            }
-
-            const objectUrl = URL.createObjectURL(blob);
-            setActivePngUrl(objectUrl);
-            setIsLoadingImage(false);
-
-        } catch (err: any) {
-            console.error("Failed to generate PNG:", err);
-            setGenerationError(err.message || "Failed to generate report.");
-            setIsLoadingImage(false);
-        }
+    // Trigger Generation
+    const handleGenerateNow = () => {
+        // Close config and open PNG preview
+        setIsPngPreviewOpen(true);
+        generateImage(pngUrl);
     };
+
+    const handleForceRefresh = () => {
+        generateImage(pngUrl, true);
+    }
 
     const handleOpenSettings = () => {
         setIsGeneratingPng(false);
@@ -87,20 +69,8 @@ export default function InsightContainer({
         setIsConfigOpen(true);
     };
 
-    const handleGenerateNow = () => {
-        // Close config and open PNG preview
-        setIsPngPreviewOpen(true);
-        // Trigger fetch
-        fetchAndDisplayPng();
-    };
-
     // Cleanup on unmount or when modal closes
-    useEffect(() => {
-        if (!isPngPreviewOpen && activePngUrl) {
-            URL.revokeObjectURL(activePngUrl);
-            setActivePngUrl('');
-        }
-    }, [isPngPreviewOpen]);
+
 
     return (
         <div className="flex flex-col h-full w-full space-y-4">
@@ -113,6 +83,38 @@ export default function InsightContainer({
                             {description && <CardDescription className="text-base mt-1">{description}</CardDescription>}
                         </div>
                         <div className="flex items-center gap-2">
+                            {searchConfig && (
+                                <div className="relative w-64 mr-2">
+                                    <div className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground">
+                                        <svg
+                                            xmlns="http://www.w3.org/2000/svg"
+                                            fill="none"
+                                            viewBox="0 0 24 24"
+                                            strokeWidth={1.5}
+                                            stroke="currentColor"
+                                            className="w-4 h-4"
+                                        >
+                                            <path
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                                d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"
+                                            />
+                                        </svg>
+                                    </div>
+                                    <input
+                                        type="text"
+                                        placeholder={searchConfig.placeholder || "Search..."}
+                                        value={searchConfig.query}
+                                        onChange={(e) => searchConfig.onQueryChange(e.target.value)}
+                                        className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 pl-8"
+                                    />
+                                </div>
+                            )}
+                            {headerActions && (
+                                <div className="mr-2">
+                                    {headerActions}
+                                </div>
+                            )}
                             <Button
                                 variant="outline"
                                 size="icon"
@@ -204,12 +206,24 @@ export default function InsightContainer({
                             <DialogTitle>Generated Report</DialogTitle>
                             <DialogDescription>Static image generated with current parameters.</DialogDescription>
                         </div>
+                        {job.status !== 'loading' && (
+                            <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={handleForceRefresh}
+                                className="gap-2 text-muted-foreground hover:text-foreground"
+                                title="Force regenerate image from server"
+                            >
+                                <RefreshCw className="h-4 w-4" />
+                                Regenerate
+                            </Button>
+                        )}
                     </DialogHeader>
                     <div className="flex-1 overflow-auto bg-muted/10 rounded-md border flex items-center justify-center p-4 relative">
                         {isPngPreviewOpen && (
                             <>
                                 {/* Loading State */}
-                                {isLoadingImage && (
+                                {job.status === 'loading' && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center space-y-4 z-10 bg-background/80 backdrop-blur-sm">
                                         <Skeleton className="h-[400px] w-full max-w-2xl rounded-lg" />
                                         <div className="text-center space-y-2">
@@ -220,18 +234,18 @@ export default function InsightContainer({
                                 )}
 
                                 {/* Error State */}
-                                {generationError && !isLoadingImage && (
+                                {job.status === 'error' && (
                                     <div className="flex flex-col items-center justify-center text-red-500">
                                         <p className="font-bold">Error</p>
-                                        <p>{generationError}</p>
-                                        <Button variant="outline" className="mt-4" onClick={fetchAndDisplayPng}>Retry</Button>
+                                        <p>{job.error}</p>
+                                        <Button variant="outline" className="mt-4" onClick={() => generateImage(pngUrl, true)}>Retry</Button>
                                     </div>
                                 )}
 
                                 {/* Actual Image */}
-                                {!isLoadingImage && !generationError && activePngUrl && (
+                                {job.status === 'success' && job.objectUrl && (
                                     <img
-                                        src={activePngUrl}
+                                        src={job.objectUrl}
                                         alt={`${title} Report`}
                                         className="max-w-full max-h-full object-contain shadow-md"
                                     />

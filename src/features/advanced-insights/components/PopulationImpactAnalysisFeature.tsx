@@ -78,21 +78,7 @@ export default function PopulationImpactAnalysisFeature({ isVisible, onNext, onP
                 <p>{meta?.description || "Scatter plot analysis of population size vs mortality burden."}</p>
             </div>
 
-            <div className="space-y-2">
-                <p className="text-xs font-medium">Search Country</p>
-                <div className="relative">
-                    <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
-                        placeholder="e.g. Indonesia"
-                        value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="pl-8"
-                    />
-                </div>
-                {searchQuery && highlightedData.length === 0 && (
-                    <p className="text-xs text-red-500">No country found matching "{searchQuery}"</p>
-                )}
-            </div>
+
 
             {statistics && (
                 <div className="bg-muted/50 p-3 rounded-md text-xs space-y-2">
@@ -112,6 +98,12 @@ export default function PopulationImpactAnalysisFeature({ isVisible, onNext, onP
         format: 'chart'
     });
 
+    const searchConfig = {
+        query: searchQuery,
+        onQueryChange: setSearchQuery,
+        placeholder: "Search Country"
+    };
+
     return (
         <InsightContainer
             title={meta?.title || "Population Impact Analysis"}
@@ -120,6 +112,7 @@ export default function PopulationImpactAnalysisFeature({ isVisible, onNext, onP
             pngUrl={pngUrl}
             onNext={onNext}
             onPrev={onPrev}
+            searchConfig={searchConfig}
         >
             <div className="h-full w-full min-h-[600px]">
                 {isLoading ? (
@@ -210,7 +203,6 @@ export default function PopulationImpactAnalysisFeature({ isVisible, onNext, onP
                                     stroke="#fff"
                                     strokeWidth={2}
                                     shape="circle" // Use a distinct shape or just larger circle via zAxis?
-                                    zIndex={100}
                                 >
                                     <LabelList
                                         dataKey="country"

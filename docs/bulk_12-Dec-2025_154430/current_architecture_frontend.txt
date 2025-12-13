@@ -2527,7 +2527,7 @@ export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider }
 // ============================================================================
 export const API_CONFIG = {
   BASE_URL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000",
-  TIMEOUT: 30000,
+  timeout: 0,
   RETRY_ATTEMPTS: 1,
   RETRY_DELAY: 1000,
 } as const;
@@ -9005,7 +9005,7 @@ export class ReportOperationsService {
     try {
       const response = await apiClient.get(endpointData.url, {
         responseType: 'blob',
-        timeout: 30000, // 30 seconds timeout
+        timeout: 0, // 30 seconds timeout
       });
 
       if (!response.data) {
@@ -9051,7 +9051,7 @@ export class ReportOperationsService {
     try {
       const response = await apiClient.get(endpointData.url, {
         responseType: 'blob',
-        timeout: 30000,
+        timeout: 0,
       });
 
       if (!response.data) {
@@ -10144,7 +10144,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,
-  timeout: 30000,
+  timeout: 0,
   headers: {
     'Content-Type': 'application/json',
   },

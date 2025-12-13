@@ -1849,7 +1849,7 @@ export class ReportOperationsService {
     try {
       const response = await apiClient.get(endpointData.url, {
         responseType: 'blob',
-        timeout: 30000, // 30 seconds timeout
+        timeout: 0, // 30 seconds timeout
       });
 
       if (!response.data) {
@@ -1895,7 +1895,7 @@ export class ReportOperationsService {
     try {
       const response = await apiClient.get(endpointData.url, {
         responseType: 'blob',
-        timeout: 30000,
+        timeout: 0,
       });
 
       if (!response.data) {

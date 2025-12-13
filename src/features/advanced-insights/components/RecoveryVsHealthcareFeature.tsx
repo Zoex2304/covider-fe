@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
     ScatterChart,
     Scatter,
@@ -9,7 +9,8 @@ import {
     Legend,
     ResponsiveContainer,
     ReferenceLine,
-    Cell
+    Cell,
+    LabelList
 } from 'recharts';
 import { useAdvancedInsights } from '../hooks/useAdvancedInsights';
 import { Label } from "@/components/ui/label";
@@ -69,12 +70,23 @@ export default function RecoveryVsHealthcareFeature({ isVisible, onNext, onPrev,
     const { data: response, isLoading } = recoveryVsHealthcare(topN);
 
     // Combine all countries for the scatter plot
-    const allCountries = response ? [
-        ...response.elite_performers.countries.map(c => ({ ...c, type: 'Elite', color: '#16a34a' })), // Green
-        ...response.fast_but_weak_healthcare.countries.map(c => ({ ...c, type: 'Fast/Weak', color: '#f59e0b' })), // Amber
-        ...response.slow_but_strong_healthcare.countries.map(c => ({ ...c, type: 'Slow/Strong', color: '#3b82f6' })), // Blue
-        ...response.needs_improvement.countries.map(c => ({ ...c, type: 'Needs Improvement', color: '#ef4444' })) // Red
-    ] : [];
+    const allCountries = useMemo(() => {
+        return response ? [
+            ...response.elite_performers.countries.map(c => ({ ...c, type: 'Elite', color: '#16a34a' })),
+            ...response.fast_but_weak_healthcare.countries.map(c => ({ ...c, type: 'Fast/Weak', color: '#f59e0b' })),
+            ...response.slow_but_strong_healthcare.countries.map(c => ({ ...c, type: 'Slow/Strong', color: '#3b82f6' })),
+            ...response.needs_improvement.countries.map(c => ({ ...c, type: 'Needs Improvement', color: '#ef4444' }))
+        ] : [];
+    }, [response]);
+
+    const [searchQuery, setSearchQuery] = useState('');
+
+    const highlightedData = useMemo(() => {
+        if (!searchQuery || allCountries.length === 0) return [];
+        return allCountries.filter(d =>
+            d.country.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+    }, [searchQuery, allCountries]);
 
     if (!isVisible) return null;
 
@@ -125,6 +137,12 @@ export default function RecoveryVsHealthcareFeature({ isVisible, onNext, onPrev,
         format: 'chart'
     });
 
+    const searchConfig = {
+        query: searchQuery,
+        onQueryChange: setSearchQuery,
+        placeholder: "Search Country"
+    };
+
     return (
         <InsightContainer
             title="Recovery vs. Healthcare Matrix"
@@ -133,6 +151,7 @@ export default function RecoveryVsHealthcareFeature({ isVisible, onNext, onPrev,
             pngUrl={pngUrl}
             onNext={onNext}
             onPrev={onPrev}
+            searchConfig={searchConfig}
         >
             {isLoading ? (
                 <ChartSkeleton />
@@ -182,10 +201,29 @@ export default function RecoveryVsHealthcareFeature({ isVisible, onNext, onPrev,
                                     <Cell key={`cell-${index}`} fill={entry.color} />
                                 ))}
                             </Scatter>
+                            {/* Highlighted Data Scatter Layer */}
+                            {highlightedData.length > 0 && (
+                                <Scatter
+                                    name="Highlighted"
+                                    data={highlightedData}
+                                    fill="#ef4444"
+                                    stroke="#000"
+                                    strokeWidth={2}
+                                    shape="star"
+                                    legendType="none"
+                                >
+                                    <LabelList
+                                        dataKey="country"
+                                        position="top"
+                                        style={{ fill: '#ef4444', fontWeight: 'bold' }}
+                                    />
+                                </Scatter>
+                            )}
                         </ScatterChart>
                     </ResponsiveContainer>
                 </div>
-            )}
-        </InsightContainer>
+            )
+            }
+        </InsightContainer >
     );
 }
