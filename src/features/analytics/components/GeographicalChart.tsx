@@ -23,14 +23,14 @@ import {
 } from '@/components/ui/select';
 
 export default function GeographicalChart() {
-  const [metric, setMetric] = useState('Confirmed');
+  const [metric, setMetric] = useState('confirmed');
   const [limit, setLimit] = useState(20);
   const { data, isLoading, error, refetch } = useTopCountries(metric, limit);
 
   // Format data untuk chart - urutkan dari terbesar ke terkecil
   const chartData = useMemo(() => {
     const rawData = data?.data || [];
-    
+
     // Sort by metric value descending untuk konsistensi visual
     return [...rawData]
       .sort((a, b) => b[metric] - a[metric])
@@ -46,10 +46,10 @@ export default function GeographicalChart() {
   // Warna berbeda untuk setiap metric
   const getBarColor = () => {
     switch (metric) {
-      case 'Confirmed': return '#3b82f6'; // blue
-      case 'Deaths': return '#ef4444'; // red
-      case 'Recovered': return '#10b981'; // green
-      case 'Active': return '#f59e0b'; // amber
+      case 'confirmed': return '#3b82f6'; // blue
+      case 'deaths': return '#ef4444'; // red
+      case 'recovered': return '#10b981'; // green
+      case 'active': return '#f59e0b'; // amber
       default: return '#3b82f6';
     }
   };
@@ -76,10 +76,10 @@ export default function GeographicalChart() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="Confirmed">Confirmed</SelectItem>
-              <SelectItem value="Deaths">Deaths</SelectItem>
-              <SelectItem value="Recovered">Recovered</SelectItem>
-              <SelectItem value="Active">Active</SelectItem>
+              <SelectItem value="confirmed">Confirmed</SelectItem>
+              <SelectItem value="deaths">Deaths</SelectItem>
+              <SelectItem value="recovered">Recovered</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
             </SelectContent>
           </Select>
           <Select value={limit.toString()} onValueChange={(v) => setLimit(Number(v))}>
@@ -112,7 +112,7 @@ export default function GeographicalChart() {
           <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
           <XAxis
             type="category"
-            dataKey="Country/Region"
+            dataKey="country"
             className="text-xs"
             angle={-45}
             textAnchor="end"
@@ -137,7 +137,7 @@ export default function GeographicalChart() {
             ]}
             labelFormatter={(label, payload) => {
               if (payload && payload[0]) {
-                const country = payload[0].payload['Country/Region'];
+                const country = payload[0].payload['country'];
                 const rank = payload[0].payload.rank;
                 return `#${rank} - ${country}`;
               }

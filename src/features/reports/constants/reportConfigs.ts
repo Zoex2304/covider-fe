@@ -34,21 +34,7 @@ export const STATIC_REPORTS: ReadonlyArray<StaticReport> = [
     endpoint: "/api/v1/visualizations/correlation-heatmap",
     type: "static",
   },
-  // --- DINONAKTIFKAN KARENA SEHARUSNYA DINAMIS ---
-  // {
-  //   id: "comparison-timeline",
-  //   title: "Comparison Timeline",
-  //   description: "Country comparison over time",
-  //   endpoint: "/api/v1/comparisons/timeline-chart",
-  //   type: "static",
-  // },
-  // {
-  //   id: "comparison-composition",
-  //   title: "Case Composition",
-  //   description: "Case distribution by type",
-  //   endpoint: "/api/v1/comparisons/composition-chart",
-  //   type: "static",
-  // },
+
 ] as const;
 
 export const DYNAMIC_REPORTS: ReadonlyArray<DynamicReport> = [

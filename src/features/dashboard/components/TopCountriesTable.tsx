@@ -20,21 +20,20 @@ import { Badge } from "@/components/ui/badge";
 import { formatNumber } from "@/utils/formatters";
 import { Button } from "@/components/ui/button";
 import { ExternalLink } from "lucide-react";
+import type { GeographicalCountry } from "@/features/countries/types/geographical";
 
 interface TopCountriesTableProps {
-  countries: Array<{
-    "Country/Region": string;
-    Confirmed: number;
-    Deaths: number;
-    Recovered: number;
-    Active: number;
-  }>;
+  countries: GeographicalCountry[];
 }
 
 export default function TopCountriesTable({
   countries,
 }: TopCountriesTableProps) {
   const topCountries = countries.slice(0, 10);
+
+  // We need to support both possible structures during migration if necessary,
+  // but assuming API output is fixed:
+
 
   return (
     <Card>
@@ -58,21 +57,21 @@ export default function TopCountriesTable({
           </TableHeader>
           <TableBody>
             {topCountries.map((country, index) => (
-              <TableRow key={country["Country/Region"]}>
+              <TableRow key={country.country}>
                 <TableCell className="font-medium">{index + 1}</TableCell>
                 <TableCell className="font-medium">
-                  {country["Country/Region"]}
+                  {country.country}
                 </TableCell>
                 <TableCell className="text-right">
                   <Badge variant="secondary">
-                    {formatNumber(country.Confirmed)}
+                    {formatNumber(country.confirmed)}
                   </Badge>
                 </TableCell>
                 <TableCell className="text-right text-red-500">
-                  {formatNumber(country.Deaths)}
+                  {formatNumber(country.deaths)}
                 </TableCell>
                 <TableCell className="text-right text-orange-500">
-                  {formatNumber(country.Active)}
+                  {formatNumber(country.active)}
                 </TableCell>
                 <TableCell>
                   <Button variant="ghost" size="icon" className="h-8 w-8">

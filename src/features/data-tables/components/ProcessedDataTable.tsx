@@ -1,7 +1,7 @@
 // ============================================================================
 // FILE: src/features/data-tables/components/ProcessedDataTable.tsx
 // ============================================================================
-import { useState, useMemo } from 'react';
+import { useState, useMemo } from "react";
 import {
   useReactTable,
   getCoreRowModel,
@@ -9,9 +9,13 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   flexRender,
-} from '@tanstack/react-table';
-import type { ColumnDef, SortingState, ColumnFiltersState } from '@tanstack/react-table';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+} from "@tanstack/react-table";
+import type {
+  ColumnDef,
+  SortingState,
+  ColumnFiltersState,
+} from "@tanstack/react-table";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -19,9 +23,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+} from "@/components/ui/table";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -29,53 +33,28 @@ import {
   DropdownMenuTrigger,
   DropdownMenuLabel,
   DropdownMenuSeparator,
-} from '@/components/ui/dropdown-menu';
-import { Badge } from '@/components/ui/badge';
+} from "@/components/ui/dropdown-menu";
+import { Badge } from "@/components/ui/badge";
 import {
-  ChevronDown, 
-  Search, 
-  Download, 
-  ArrowUpDown, 
+  ChevronDown,
+  Search,
+  Download,
+  ArrowUpDown,
   Filter,
-  X
-} from 'lucide-react';
-import { useAllData } from '@/services/queries/dataTableQueries';
-import LoadingSpinner from '@/components/feedback/LoadingSpinner';
-import ErrorAlert from '@/components/feedback/ErrorAlert';
-import { formatNumber, formatDate } from '@/utils/formatters';
-import DataTablePagination from './DataTablePagination';
+  X,
+} from "lucide-react";
+import { useAllData } from "@/services/queries/dataTableQueries";
+import LoadingSpinner from "@/components/feedback/LoadingSpinner";
+import ErrorAlert from "@/components/feedback/ErrorAlert";
+import { formatNumber, formatDate } from "@/utils/formatters";
+import DataTablePagination from "./DataTablePagination";
 
-interface DataRow {
-  ObservationDate: string;
-  'Province/State': string;
-  'Country/Region': string;
-  LastUpdate: string | null;
-  Confirmed: number;
-  Deaths: number;
-  Recovered: number;
-  Active: number;
-  Year: number;
-  Month: number;
-  Day: number;
-  DayOfWeek: number;
-  WeekOfYear: number;
-  Quarter: number;
-  DayOfYear: number;
-  CFR: number;
-  RecoveryRate: number;
-  ActiveRate: number;
-  population_2024: number | null;
-  image_url: string | null;
-  alpha2: string | null;
-  alpha3: string | null;
-  region: string | null;
-  subregion: string | null;
-}
+import type { CovidDataRow } from "@/features/data-tables/types";
 
 export default function ProcessedDataTable() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [globalFilter, setGlobalFilter] = useState('');
+  const [globalFilter, setGlobalFilter] = useState("");
   const [pagination, setPagination] = useState({
     pageIndex: 0,
     pageSize: 20,
@@ -87,14 +66,16 @@ export default function ProcessedDataTable() {
   });
 
   // Advanced filter state
-  const [regionFilter, setRegionFilter] = useState<string>('');
+  const [regionFilter, setRegionFilter] = useState<string>("");
   const [cfrRange, setCfrRange] = useState<[number, number]>([0, 10]);
-  const [recoveryRange, setRecoveryRange] = useState<[number, number]>([0, 100]);
+  const [recoveryRange, setRecoveryRange] = useState<[number, number]>([
+    0, 100,
+  ]);
 
-  const columns: ColumnDef<DataRow>[] = useMemo(
+  const columns: ColumnDef<CovidDataRow>[] = useMemo(
     () => [
       {
-        accessorKey: 'Country/Region',
+        accessorKey: "country",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="flex items-center gap-1">
@@ -102,7 +83,9 @@ export default function ProcessedDataTable() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+                onClick={() =>
+                  column.toggleSorting(column.getIsSorted() === "asc")
+                }
                 className="h-6 w-6 p-0 hover:bg-transparent"
               >
                 <ArrowUpDown className="h-3 w-3" />
@@ -110,7 +93,7 @@ export default function ProcessedDataTable() {
             </div>
             <Input
               placeholder="Search..."
-              value={(column.getFilterValue() as string) ?? ''}
+              value={(column.getFilterValue() as string) ?? ""}
               onChange={(e) => column.setFilterValue(e.target.value)}
               className="h-8 text-sm"
             />
@@ -118,19 +101,19 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="font-medium min-w-[150px] py-3">
-            {row.getValue('Country/Region')}
+            {row.getValue("country")}
           </div>
         ),
         size: 180,
       },
       {
-        accessorKey: 'Province/State',
+        accessorKey: "provincestate",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="text-sm font-semibold">Province/State</div>
             <Input
               placeholder="Filter..."
-              value={(column.getFilterValue() as string) ?? ''}
+              value={(column.getFilterValue() as string) ?? ""}
               onChange={(e) => column.setFilterValue(e.target.value)}
               className="h-8 text-sm"
             />
@@ -138,13 +121,13 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-muted-foreground min-w-[120px] py-3">
-            {row.getValue('Province/State') || 'Unknown'}
+            {row.getValue("provincestate") || "Unknown"}
           </div>
         ),
         size: 150,
       },
       {
-        accessorKey: 'Confirmed',
+        accessorKey: "confirmed",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="flex items-center gap-1">
@@ -152,7 +135,9 @@ export default function ProcessedDataTable() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+                onClick={() =>
+                  column.toggleSorting(column.getIsSorted() === "asc")
+                }
                 className="h-6 w-6 p-0 hover:bg-transparent"
               >
                 <ArrowUpDown className="h-3 w-3" />
@@ -161,7 +146,7 @@ export default function ProcessedDataTable() {
             <Input
               placeholder="Min..."
               type="number"
-              value={(column.getFilterValue() as [number, number])?.[0] ?? ''}
+              value={(column.getFilterValue() as [number, number])?.[0] ?? ""}
               onChange={(e) => {
                 const value = e.target.value;
                 column.setFilterValue((old: [number, number]) => [
@@ -175,13 +160,13 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-blue-600 font-semibold min-w-[120px] py-3">
-            {formatNumber(row.getValue('Confirmed'))}
+            {formatNumber(row.getValue("confirmed"))}
           </div>
         ),
         size: 140,
       },
       {
-        accessorKey: 'Deaths',
+        accessorKey: "deaths",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="flex items-center gap-1">
@@ -189,7 +174,9 @@ export default function ProcessedDataTable() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+                onClick={() =>
+                  column.toggleSorting(column.getIsSorted() === "asc")
+                }
                 className="h-6 w-6 p-0 hover:bg-transparent"
               >
                 <ArrowUpDown className="h-3 w-3" />
@@ -198,7 +185,7 @@ export default function ProcessedDataTable() {
             <Input
               placeholder="Min..."
               type="number"
-              value={(column.getFilterValue() as [number, number])?.[0] ?? ''}
+              value={(column.getFilterValue() as [number, number])?.[0] ?? ""}
               onChange={(e) => {
                 const value = e.target.value;
                 column.setFilterValue((old: [number, number]) => [
@@ -212,13 +199,13 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-red-600 font-semibold min-w-[100px] py-3">
-            {formatNumber(row.getValue('Deaths'))}
+            {formatNumber(row.getValue("deaths"))}
           </div>
         ),
         size: 120,
       },
       {
-        accessorKey: 'Recovered',
+        accessorKey: "recovered",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="flex items-center gap-1">
@@ -226,7 +213,9 @@ export default function ProcessedDataTable() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+                onClick={() =>
+                  column.toggleSorting(column.getIsSorted() === "asc")
+                }
                 className="h-6 w-6 p-0 hover:bg-transparent"
               >
                 <ArrowUpDown className="h-3 w-3" />
@@ -235,7 +224,7 @@ export default function ProcessedDataTable() {
             <Input
               placeholder="Min..."
               type="number"
-              value={(column.getFilterValue() as [number, number])?.[0] ?? ''}
+              value={(column.getFilterValue() as [number, number])?.[0] ?? ""}
               onChange={(e) => {
                 const value = e.target.value;
                 column.setFilterValue((old: [number, number]) => [
@@ -249,13 +238,13 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-green-600 font-semibold min-w-[120px] py-3">
-            {formatNumber(row.getValue('Recovered'))}
+            {formatNumber(row.getValue("recovered"))}
           </div>
         ),
         size: 140,
       },
       {
-        accessorKey: 'Active',
+        accessorKey: "active",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="flex items-center gap-1">
@@ -263,7 +252,9 @@ export default function ProcessedDataTable() {
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => column.toggleSorting(column.getIsSorted() === 'asc')}
+                onClick={() =>
+                  column.toggleSorting(column.getIsSorted() === "asc")
+                }
                 className="h-6 w-6 p-0 hover:bg-transparent"
               >
                 <ArrowUpDown className="h-3 w-3" />
@@ -272,7 +263,7 @@ export default function ProcessedDataTable() {
             <Input
               placeholder="Min..."
               type="number"
-              value={(column.getFilterValue() as [number, number])?.[0] ?? ''}
+              value={(column.getFilterValue() as [number, number])?.[0] ?? ""}
               onChange={(e) => {
                 const value = e.target.value;
                 column.setFilterValue((old: [number, number]) => [
@@ -286,13 +277,13 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-orange-600 font-semibold min-w-[100px] py-3">
-            {formatNumber(row.getValue('Active'))}
+            {formatNumber(row.getValue("active"))}
           </div>
         ),
         size: 120,
       },
       {
-        accessorKey: 'CFR',
+        accessorKey: "cfr",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="text-sm font-semibold">CFR (%)</div>
@@ -300,7 +291,7 @@ export default function ProcessedDataTable() {
               placeholder="Min %"
               type="number"
               step="0.1"
-              value={(column.getFilterValue() as [number, number])?.[0] ?? ''}
+              value={(column.getFilterValue() as [number, number])?.[0] ?? ""}
               onChange={(e) => {
                 const value = e.target.value;
                 column.setFilterValue((old: [number, number]) => [
@@ -314,13 +305,13 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-red-500 font-medium min-w-[80px] py-3">
-            {Number(row.getValue('CFR')).toFixed(2)}%
+            {Number(row.getValue("cfr")).toFixed(2)}%
           </div>
         ),
         size: 110,
       },
       {
-        accessorKey: 'RecoveryRate',
+        accessorKey: "recoveryrate",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="text-sm font-semibold">Recovery (%)</div>
@@ -328,7 +319,7 @@ export default function ProcessedDataTable() {
               placeholder="Min %"
               type="number"
               step="0.1"
-              value={(column.getFilterValue() as [number, number])?.[0] ?? ''}
+              value={(column.getFilterValue() as [number, number])?.[0] ?? ""}
               onChange={(e) => {
                 const value = e.target.value;
                 column.setFilterValue((old: [number, number]) => [
@@ -342,13 +333,13 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-green-500 font-medium min-w-[80px] py-3">
-            {Number(row.getValue('RecoveryRate')).toFixed(2)}%
+            {Number(row.getValue("recoveryrate")).toFixed(2)}%
           </div>
         ),
         size: 110,
       },
       {
-        accessorKey: 'ActiveRate',
+        accessorKey: "activerate",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="text-sm font-semibold">Active (%)</div>
@@ -356,7 +347,7 @@ export default function ProcessedDataTable() {
               placeholder="Min %"
               type="number"
               step="0.1"
-              value={(column.getFilterValue() as [number, number])?.[0] ?? ''}
+              value={(column.getFilterValue() as [number, number])?.[0] ?? ""}
               onChange={(e) => {
                 const value = e.target.value;
                 column.setFilterValue((old: [number, number]) => [
@@ -370,20 +361,20 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-orange-500 font-medium min-w-[80px] py-3">
-            {Number(row.getValue('ActiveRate')).toFixed(2)}%
+            {Number(row.getValue("activerate")).toFixed(2)}%
           </div>
         ),
         size: 110,
       },
       {
-        accessorKey: 'population_2024',
+        accessorKey: "population_2024",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="text-sm font-semibold">Population</div>
             <Input
               placeholder="Min..."
               type="number"
-              value={(column.getFilterValue() as [number, number])?.[0] ?? ''}
+              value={(column.getFilterValue() as [number, number])?.[0] ?? ""}
               onChange={(e) => {
                 const value = e.target.value;
                 column.setFilterValue((old: [number, number]) => [
@@ -396,23 +387,23 @@ export default function ProcessedDataTable() {
           </div>
         ),
         cell: ({ row }) => {
-          const population = row.getValue('population_2024') as number | null;
+          const population = row.getValue("population_2024") as number | null;
           return (
             <div className="text-muted-foreground min-w-[130px] py-3">
-              {population ? formatNumber(population) : 'N/A'}
+              {population ? formatNumber(population) : "N/A"}
             </div>
           );
         },
         size: 140,
       },
       {
-        accessorKey: 'region',
+        accessorKey: "region",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="text-sm font-semibold">Region</div>
             <Input
               placeholder="Filter region..."
-              value={(column.getFilterValue() as string) ?? ''}
+              value={(column.getFilterValue() as string) ?? ""}
               onChange={(e) => column.setFilterValue(e.target.value)}
               className="h-8 text-sm"
             />
@@ -420,19 +411,19 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-muted-foreground min-w-[120px] py-3">
-            {row.getValue('region') || 'N/A'}
+            {row.getValue("region") || "N/A"}
           </div>
         ),
         size: 140,
       },
       {
-        accessorKey: 'subregion',
+        accessorKey: "subregion",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="text-sm font-semibold">Subregion</div>
             <Input
               placeholder="Filter subregion..."
-              value={(column.getFilterValue() as string) ?? ''}
+              value={(column.getFilterValue() as string) ?? ""}
               onChange={(e) => column.setFilterValue(e.target.value)}
               className="h-8 text-sm"
             />
@@ -440,13 +431,13 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-muted-foreground min-w-[150px] py-3">
-            {row.getValue('subregion') || 'N/A'}
+            {row.getValue("subregion") || "N/A"}
           </div>
         ),
         size: 160,
       },
       {
-        accessorKey: 'ObservationDate',
+        accessorKey: "observationdate",
         header: () => (
           <div className="space-y-3">
             <div className="text-sm font-semibold">Observation Date</div>
@@ -455,20 +446,20 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-muted-foreground min-w-[150px] py-3">
-            {formatDate(row.getValue('ObservationDate'))}
+            {formatDate(row.getValue("observationdate"))}
           </div>
         ),
         size: 160,
       },
       {
-        accessorKey: 'Year',
+        accessorKey: "year",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="text-sm font-semibold text-center">Year</div>
             <Input
               placeholder="Filter..."
               type="number"
-              value={(column.getFilterValue() as string) ?? ''}
+              value={(column.getFilterValue() as string) ?? ""}
               onChange={(e) => column.setFilterValue(e.target.value)}
               className="h-8 text-sm"
             />
@@ -476,20 +467,20 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-muted-foreground min-w-[80px] text-center py-3">
-            {row.getValue('Year')}
+            {row.getValue("year")}
           </div>
         ),
         size: 100,
       },
       {
-        accessorKey: 'Month',
+        accessorKey: "month",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="text-sm font-semibold text-center">Month</div>
             <Input
               placeholder="Filter..."
               type="number"
-              value={(column.getFilterValue() as string) ?? ''}
+              value={(column.getFilterValue() as string) ?? ""}
               onChange={(e) => column.setFilterValue(e.target.value)}
               className="h-8 text-sm"
             />
@@ -497,20 +488,20 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-muted-foreground min-w-[80px] text-center py-3">
-            {row.getValue('Month')}
+            {row.getValue("month")}
           </div>
         ),
         size: 100,
       },
       {
-        accessorKey: 'Quarter',
+        accessorKey: "quarter",
         header: ({ column }) => (
           <div className="space-y-3">
             <div className="text-sm font-semibold text-center">Quarter</div>
             <Input
               placeholder="Filter..."
               type="number"
-              value={(column.getFilterValue() as string) ?? ''}
+              value={(column.getFilterValue() as string) ?? ""}
               onChange={(e) => column.setFilterValue(e.target.value)}
               className="h-8 text-sm"
             />
@@ -518,7 +509,7 @@ export default function ProcessedDataTable() {
         ),
         cell: ({ row }) => (
           <div className="text-muted-foreground min-w-[80px] text-center py-3">
-            Q{row.getValue('Quarter')}
+            Q{row.getValue("quarter")}
           </div>
         ),
         size: 100,
@@ -550,32 +541,33 @@ export default function ProcessedDataTable() {
 
   // Get unique regions for advanced filter
   const uniqueRegions = useMemo(() => {
-    const regions = data?.data?.map(item => item.region).filter(Boolean) || [];
+    const regions =
+      data?.data?.map((item) => item.region).filter(Boolean) || [];
     return Array.from(new Set(regions)).sort();
   }, [data?.data]);
 
   // Apply advanced filters
   const applyAdvancedFilters = () => {
     const newFilters: ColumnFiltersState = [];
-    
+
     if (regionFilter) {
       newFilters.push({
-        id: 'region',
-        value: regionFilter
+        id: "region",
+        value: regionFilter,
       });
     }
-    
+
     if (cfrRange[0] > 0 || cfrRange[1] < 10) {
       newFilters.push({
-        id: 'CFR',
-        value: cfrRange
+        id: "cfr",
+        value: cfrRange,
       });
     }
 
     if (recoveryRange[0] > 0 || recoveryRange[1] < 100) {
       newFilters.push({
-        id: 'RecoveryRate',
-        value: recoveryRange
+        id: "recoveryrate",
+        value: recoveryRange,
       });
     }
 
@@ -585,14 +577,14 @@ export default function ProcessedDataTable() {
   // Clear all filters
   const clearAllFilters = () => {
     setColumnFilters([]);
-    setGlobalFilter('');
-    setRegionFilter('');
+    setGlobalFilter("");
+    setRegionFilter("");
     setCfrRange([0, 10]);
     setRecoveryRange([0, 100]);
   };
 
   const handleExportCSV = () => {
-    console.log('Exporting CSV...');
+    console.log("Exporting CSV...");
   };
 
   // Count active filters
@@ -683,7 +675,7 @@ export default function ProcessedDataTable() {
                   )}
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                
+
                 <div className="p-4 space-y-4">
                   {/* Region Filter */}
                   <div className="space-y-2">
@@ -694,22 +686,28 @@ export default function ProcessedDataTable() {
                       className="w-full p-2 border rounded-md text-sm bg-background"
                     >
                       <option value="">All Regions</option>
-                      {uniqueRegions.map(region => (
-                        <option key={region} value={region}>{region}</option>
+                      {uniqueRegions.map((region) => (
+                        <option key={region || "unknown"} value={region || ""}>
+                          {region || "Unknown"}
+                        </option>
                       ))}
                     </select>
                   </div>
 
                   {/* CFR Range Filter */}
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Case Fatality Rate (%)</label>
+                    <label className="text-sm font-medium">
+                      Case Fatality Rate (%)
+                    </label>
                     <div className="flex gap-2">
                       <Input
                         type="number"
                         step="0.1"
                         placeholder="Min"
                         value={cfrRange[0]}
-                        onChange={(e) => setCfrRange([Number(e.target.value), cfrRange[1]])}
+                        onChange={(e) =>
+                          setCfrRange([Number(e.target.value), cfrRange[1]])
+                        }
                         className="text-sm"
                       />
                       <Input
@@ -717,7 +715,9 @@ export default function ProcessedDataTable() {
                         step="0.1"
                         placeholder="Max"
                         value={cfrRange[1]}
-                        onChange={(e) => setCfrRange([cfrRange[0], Number(e.target.value)])}
+                        onChange={(e) =>
+                          setCfrRange([cfrRange[0], Number(e.target.value)])
+                        }
                         className="text-sm"
                       />
                     </div>
@@ -725,14 +725,21 @@ export default function ProcessedDataTable() {
 
                   {/* Recovery Rate Filter */}
                   <div className="space-y-2">
-                    <label className="text-sm font-medium">Recovery Rate (%)</label>
+                    <label className="text-sm font-medium">
+                      Recovery Rate (%)
+                    </label>
                     <div className="flex gap-2">
                       <Input
                         type="number"
                         step="0.1"
                         placeholder="Min"
                         value={recoveryRange[0]}
-                        onChange={(e) => setRecoveryRange([Number(e.target.value), recoveryRange[1]])}
+                        onChange={(e) =>
+                          setRecoveryRange([
+                            Number(e.target.value),
+                            recoveryRange[1],
+                          ])
+                        }
                         className="text-sm"
                       />
                       <Input
@@ -740,7 +747,12 @@ export default function ProcessedDataTable() {
                         step="0.1"
                         placeholder="Max"
                         value={recoveryRange[1]}
-                        onChange={(e) => setRecoveryRange([recoveryRange[0], Number(e.target.value)])}
+                        onChange={(e) =>
+                          setRecoveryRange([
+                            recoveryRange[0],
+                            Number(e.target.value),
+                          ])
+                        }
                         className="text-sm"
                       />
                     </div>
@@ -773,7 +785,9 @@ export default function ProcessedDataTable() {
                       <DropdownMenuCheckboxItem
                         key={column.id}
                         checked={column.getIsVisible()}
-                        onCheckedChange={(value) => column.toggleVisibility(!!value)}
+                        onCheckedChange={(value) =>
+                          column.toggleVisibility(!!value)
+                        }
                         className="capitalize"
                       >
                         {column.id}
@@ -799,20 +813,20 @@ export default function ProcessedDataTable() {
                   {table.getHeaderGroups().map((headerGroup) => (
                     <TableRow key={headerGroup.id}>
                       {headerGroup.headers.map((header) => (
-                        <TableHead 
+                        <TableHead
                           key={header.id}
-                          style={{ 
+                          style={{
                             width: header.getSize(),
-                            minWidth: header.getSize()
+                            minWidth: header.getSize(),
                           }}
                           className="sticky top-0 bg-background border-b p-3"
                         >
                           {header.isPlaceholder
                             ? null
                             : flexRender(
-                                header.column.columnDef.header,
-                                header.getContext()
-                              )}
+                              header.column.columnDef.header,
+                              header.getContext()
+                            )}
                         </TableHead>
                       ))}
                     </TableRow>
@@ -823,29 +837,32 @@ export default function ProcessedDataTable() {
                     table.getRowModel().rows.map((row) => (
                       <TableRow
                         key={row.id}
-                        data-state={row.getIsSelected() && 'selected'}
+                        data-state={row.getIsSelected() && "selected"}
                         className="hover:bg-muted/50"
                       >
                         {row.getVisibleCells().map((cell) => (
-                          <TableCell 
+                          <TableCell
                             key={cell.id}
-                            style={{ 
+                            style={{
                               width: cell.column.getSize(),
-                              minWidth: cell.column.getSize()
+                              minWidth: cell.column.getSize(),
                             }}
                             className="p-3"
                           >
-                            {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            {flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext()
+                            )}
                           </TableCell>
                         ))}
                       </TableRow>
                     ))
                   ) : (
                     <TableRow>
-                      <TableCell 
-                        colSpan={columns.length} 
+                      <TableCell
+                        colSpan={columns.length}
                         className="h-24 text-center p-6"
-                        style={{ width: '100%' }}
+                        style={{ width: "100%" }}
                       >
                         <div className="text-muted-foreground">
                           No results found. Try adjusting your filters.

@@ -13,12 +13,22 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Search, ExternalLink, TrendingUp, Activity, Users } from "lucide-react";
+
+import {
+  Search,
+  ExternalLink,
+  TrendingUp,
+  Activity,
+  Users,
+} from "lucide-react";
 import LoadingSpinner from "@/components/feedback/LoadingSpinner";
 import ErrorAlert from "@/components/feedback/ErrorAlert";
 import CountryDetailModal from "./components/CountryDetailModal";
 import { formatNumber } from "@/utils/formatters";
+import type {
+  GeographicalCountry,
+  CountriesSummaryResponse,
+} from "./types/geographical";
 
 export default function CountriesPage() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -50,9 +60,9 @@ export default function CountriesPage() {
     );
   }
 
-  const countries = data?.data || [];
-  const filteredCountries = countries.filter((country: any) =>
-    country["Country/Region"].toLowerCase().includes(searchQuery.toLowerCase())
+  const countries = (data as CountriesSummaryResponse)?.data || [];
+  const filteredCountries = countries.filter((country: GeographicalCountry) =>
+    country.country.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
   return (
@@ -79,15 +89,15 @@ export default function CountriesPage() {
 
       {/* Countries Grid */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {filteredCountries.map((country: any) => (
+        {filteredCountries.map((country: GeographicalCountry) => (
           <Card
-            key={country["Country/Region"]}
+            key={country.country}
             className="hover:shadow-lg transition-shadow cursor-pointer overflow-hidden relative group"
-            onClick={() => handleCountryClick(country["Country/Region"])}
+            onClick={() => handleCountryClick(country.country)}
           >
             {/* Background Flag Image with Gradient Overlay */}
             {country.image_url && (
-              <div 
+              <div
                 className="absolute inset-0 bg-cover bg-center z-0 transition-transform duration-300 group-hover:scale-105"
                 style={{
                   backgroundImage: `url(${country.image_url})`,
@@ -102,40 +112,39 @@ export default function CountriesPage() {
             <div className="relative z-10 h-full flex flex-col">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center justify-between text-white">
-                  <span className="truncate">{country["Country/Region"]}</span>
+                  <span className="truncate">{country.country}</span>
                   <ExternalLink className="h-4 w-4 text-white/80" />
                 </CardTitle>
                 <CardDescription className="text-white/80">
-                  Last updated:{" "}
-                  {new Date(country.ObservationDate).toLocaleDateString()}
+                  Last updated: {country.observationdate || "N/A"}
                 </CardDescription>
               </CardHeader>
-              
+
               <CardContent className="space-y-4 flex-1">
                 {/* Main Statistics Grid */}
                 <div className="grid grid-cols-2 gap-3">
                   <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 text-center">
                     <p className="text-xs text-white/80 mb-1">Confirmed</p>
                     <p className="text-lg font-bold text-white">
-                      {formatNumber(country.Confirmed)}
+                      {formatNumber(country.confirmed)}
                     </p>
                   </div>
                   <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 text-center">
                     <p className="text-xs text-white/80 mb-1">Deaths</p>
                     <p className="text-lg font-bold text-white">
-                      {formatNumber(country.Deaths)}
+                      {formatNumber(country.deaths)}
                     </p>
                   </div>
                   <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 text-center">
                     <p className="text-xs text-white/80 mb-1">Recovered</p>
                     <p className="text-lg font-bold text-white">
-                      {formatNumber(country.Recovered)}
+                      {formatNumber(country.recovered)}
                     </p>
                   </div>
                   <div className="bg-white/10 backdrop-blur-sm rounded-lg p-3 text-center">
                     <p className="text-xs text-white/80 mb-1">Active</p>
                     <p className="text-lg font-bold text-white">
-                      {formatNumber(country.Active)}
+                      {formatNumber(country.active)}
                     </p>
                   </div>
                 </div>
@@ -160,8 +169,11 @@ export default function CountriesPage() {
                       <TrendingUp className="h-3 w-3 text-white/80" />
                       <span className="text-xs text-white/80">CFR</span>
                     </div>
-                    <Badge variant="secondary" className="bg-white/20 text-white border-0">
-                      {country.CFR?.toFixed(2) || "0.00"}%
+                    <Badge
+                      variant="secondary"
+                      className="bg-white/20 text-white border-0"
+                    >
+                      {country.cfr?.toFixed(2) || "0.00"}%
                     </Badge>
                   </div>
                   <div className="flex flex-col items-center gap-1">
@@ -169,8 +181,11 @@ export default function CountriesPage() {
                       <Activity className="h-3 w-3 text-white/80" />
                       <span className="text-xs text-white/80">Recovery</span>
                     </div>
-                    <Badge variant="secondary" className="bg-white/20 text-white border-0">
-                      {country.RecoveryRate?.toFixed(2) || "0.00"}%
+                    <Badge
+                      variant="secondary"
+                      className="bg-white/20 text-white border-0"
+                    >
+                      {country.recoveryrate?.toFixed(2) || "0.00"}%
                     </Badge>
                   </div>
                 </div>

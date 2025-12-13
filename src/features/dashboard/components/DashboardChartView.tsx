@@ -1,16 +1,26 @@
 // ============================================================================
 // FILE: src/features/dashboard/components/DashboardChartView.tsx
 // ============================================================================
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useTimeSeriesGlobal } from '@/services/queries/analyticsQueries';
-import LineChart from '@/components/charts/LineChart';
-import AreaChart from '@/components/charts/AreaChart';
-import LoadingSpinner from '@/components/feedback/LoadingSpinner';
-import ErrorAlert from '@/components/feedback/ErrorAlert';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useTimeSeriesGlobal } from "@/services/queries/analyticsQueries";
+import LineChart from "@/components/charts/LineChart";
+import AreaChart from "@/components/charts/AreaChart";
+import LoadingSpinner from "@/components/feedback/LoadingSpinner";
+import ErrorAlert from "@/components/feedback/ErrorAlert";
+import type { GlobalTimeSeriesResponse } from "@/features/countries/types/geographical";
 
 export default function DashboardChartView() {
   const { data, isLoading, error, refetch } = useTimeSeriesGlobal();
+
+  // Cast data
+  const timeSeriesData = (data as GlobalTimeSeriesResponse)?.data || [];
 
   if (isLoading) {
     return (
@@ -32,7 +42,7 @@ export default function DashboardChartView() {
     );
   }
 
-  const chartData = data?.data || [];
+  const chartData = timeSeriesData;
 
   return (
     <Card>
@@ -51,15 +61,15 @@ export default function DashboardChartView() {
             <LineChart
               data={chartData}
               lines={[
-                { dataKey: 'Confirmed', name: 'Confirmed', color: '#3b82f6' },
-                { dataKey: 'Deaths', name: 'Deaths', color: '#ef4444' },
-                { dataKey: 'Recovered', name: 'Recovered', color: '#22c55e' },
+                { dataKey: "confirmed", name: "Confirmed", color: "#3b82f6" },
+                { dataKey: "deaths", name: "Deaths", color: "#ef4444" },
+                { dataKey: "recovered", name: "Recovered", color: "#22c55e" },
               ]}
-              xAxisKey="ObservationDate"
+              xAxisKey="observationdate"
               xAxisFormatter={(value) =>
-                new Date(value as string).toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
+                new Date(value as string).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
                 })
               }
             />
@@ -69,15 +79,15 @@ export default function DashboardChartView() {
             <AreaChart
               data={chartData}
               areas={[
-                { dataKey: 'Confirmed', name: 'Confirmed', color: '#3b82f6' },
-                { dataKey: 'Deaths', name: 'Deaths', color: '#ef4444' },
-                { dataKey: 'Recovered', name: 'Recovered', color: '#22c55e' },
+                { dataKey: "confirmed", name: "Confirmed", color: "#3b82f6" },
+                { dataKey: "deaths", name: "Deaths", color: "#ef4444" },
+                { dataKey: "recovered", name: "Recovered", color: "#22c55e" },
               ]}
-              xAxisKey="ObservationDate"
+              xAxisKey="observationdate"
               xAxisFormatter={(value) =>
-                new Date(value as string).toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
+                new Date(value as string).toLocaleDateString("en-US", {
+                  month: "short",
+                  day: "numeric",
                 })
               }
             />

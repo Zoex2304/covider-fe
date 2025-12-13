@@ -1,25 +1,26 @@
 // ============================================================================
 // FILE: src/features/data-tables/components/DataTableColumns.tsx
 // ============================================================================
-import { ColumnDef } from "@tanstack/react-table";
+import type { ColumnDef } from "@tanstack/react-table";
 import { Button } from "@/components/ui/button";
 import { ArrowUpDown } from "lucide-react";
 import { formatNumber, formatDate } from "@/utils/formatters";
 
 export interface CovidDataRow {
-  "Country/Region": string;
-  Confirmed: number;
-  Deaths: number;
-  Recovered: number;
-  Active: number;
-  CFR?: number;
-  RecoveryRate?: number;
-  ObservationDate: string;
+  country: string;
+  confirmed: number;
+  deaths: number;
+  recovered: number;
+  active: number;
+  cfr?: number;
+  recoveryrate?: number;
+  observationdate: string;
+  [key: string]: any;
 }
 
 export const createCovidDataColumns = (): ColumnDef<CovidDataRow>[] => [
   {
-    accessorKey: "Country/Region",
+    accessorKey: "country",
     header: ({ column }) => (
       <Button
         variant="ghost"
@@ -30,11 +31,11 @@ export const createCovidDataColumns = (): ColumnDef<CovidDataRow>[] => [
       </Button>
     ),
     cell: ({ row }) => (
-      <div className="font-medium">{row.getValue("Country/Region")}</div>
+      <div className="font-medium">{row.getValue("country")}</div>
     ),
   },
   {
-    accessorKey: "Confirmed",
+    accessorKey: "confirmed",
     header: ({ column }) => (
       <Button
         variant="ghost"
@@ -46,12 +47,12 @@ export const createCovidDataColumns = (): ColumnDef<CovidDataRow>[] => [
     ),
     cell: ({ row }) => (
       <div className="text-blue-600 font-semibold">
-        {formatNumber(row.getValue("Confirmed"))}
+        {formatNumber(row.getValue("confirmed"))}
       </div>
     ),
   },
   {
-    accessorKey: "Deaths",
+    accessorKey: "deaths",
     header: ({ column }) => (
       <Button
         variant="ghost"
@@ -63,12 +64,12 @@ export const createCovidDataColumns = (): ColumnDef<CovidDataRow>[] => [
     ),
     cell: ({ row }) => (
       <div className="text-red-600 font-semibold">
-        {formatNumber(row.getValue("Deaths"))}
+        {formatNumber(row.getValue("deaths"))}
       </div>
     ),
   },
   {
-    accessorKey: "Recovered",
+    accessorKey: "recovered",
     header: ({ column }) => (
       <Button
         variant="ghost"
@@ -80,12 +81,12 @@ export const createCovidDataColumns = (): ColumnDef<CovidDataRow>[] => [
     ),
     cell: ({ row }) => (
       <div className="text-green-600 font-semibold">
-        {formatNumber(row.getValue("Recovered"))}
+        {formatNumber(row.getValue("recovered"))}
       </div>
     ),
   },
   {
-    accessorKey: "Active",
+    accessorKey: "active",
     header: ({ column }) => (
       <Button
         variant="ghost"
@@ -97,16 +98,16 @@ export const createCovidDataColumns = (): ColumnDef<CovidDataRow>[] => [
     ),
     cell: ({ row }) => (
       <div className="text-orange-600 font-semibold">
-        {formatNumber(row.getValue("Active"))}
+        {formatNumber(row.getValue("active"))}
       </div>
     ),
   },
   {
-    accessorKey: "ObservationDate",
+    accessorKey: "observationdate",
     header: "Last Updated",
     cell: ({ row }) => (
       <div className="text-muted-foreground">
-        {formatDate(row.getValue("ObservationDate"))}
+        {formatDate(row.getValue("observationdate"))}
       </div>
     ),
   },

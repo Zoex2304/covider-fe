@@ -20,7 +20,7 @@ interface Country {
   Active: number;
   CFR: number;
   RecoveryRate: number;
-  ObservationDate: string;
+  observationdate: string;
 }
 
 interface CountryListProps {
@@ -46,7 +46,7 @@ export default function CountryList({
               <ExternalLink className="h-4 w-4 text-muted-foreground flex-shrink-0" />
             </CardTitle>
             <CardDescription>
-              {new Date(country.ObservationDate).toLocaleDateString()}
+              {new Date(country.observationdate).toLocaleDateString()}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">

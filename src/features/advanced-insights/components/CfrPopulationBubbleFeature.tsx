@@ -228,7 +228,7 @@ export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }
                                 }}
                             />
 
-                            <Legend />
+                            <Legend verticalAlign="top" height={36} />
 
                             {Object.entries(groupedData).map(([region, dataPoints]) => (
                                 <Scatter

@@ -38,5 +38,5 @@ export interface CountrySummary {
   Active: number;
   CFR: number;
   RecoveryRate: number;
-  ObservationDate: string;
+  observationdate: string;
 }

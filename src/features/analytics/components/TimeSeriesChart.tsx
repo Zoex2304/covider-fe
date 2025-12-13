@@ -4,6 +4,7 @@
 import { useState } from "react";
 import ChartContainer from "@/components/charts/ChartContainer";
 import { useTimeSeriesGlobal } from "@/services/queries/analyticsQueries";
+import type { GlobalTimeSeriesResponse } from "@/features/countries/types/geographical";
 import {
   LineChart,
   Line,
@@ -28,7 +29,7 @@ export default function TimeSeriesChart() {
   const [metric, setMetric] = useState("all");
   const { data, isLoading, error, refetch } = useTimeSeriesGlobal();
 
-  const chartData = data?.data || [];
+  const timeSeriesData = (data as GlobalTimeSeriesResponse)?.data || [];
 
   return (
     <ChartContainer
@@ -59,10 +60,10 @@ export default function TimeSeriesChart() {
       }
     >
       <ResponsiveContainer width="100%" height={400}>
-        <LineChart data={chartData}>
+        <LineChart data={timeSeriesData}>
           <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
           <XAxis
-            dataKey="ObservationDate"
+            dataKey="observationdate"
             className="text-xs"
             tickFormatter={(value) =>
               new Date(value).toLocaleDateString("en-US", {
@@ -84,7 +85,7 @@ export default function TimeSeriesChart() {
           {(metric === "all" || metric === "confirmed") && (
             <Line
               type="monotone"
-              dataKey="Confirmed"
+              dataKey="confirmed"
               stroke="#3b82f6"
               strokeWidth={2}
               dot={false}
@@ -93,7 +94,7 @@ export default function TimeSeriesChart() {
           {(metric === "all" || metric === "deaths") && (
             <Line
               type="monotone"
-              dataKey="Deaths"
+              dataKey="deaths"
               stroke="#ef4444"
               strokeWidth={2}
               dot={false}
@@ -102,7 +103,7 @@ export default function TimeSeriesChart() {
           {(metric === "all" || metric === "recovered") && (
             <Line
               type="monotone"
-              dataKey="Recovered"
+              dataKey="recovered"
               stroke="#22c55e"
               strokeWidth={2}
               dot={false}
@@ -111,7 +112,7 @@ export default function TimeSeriesChart() {
           {(metric === "all" || metric === "active") && (
             <Line
               type="monotone"
-              dataKey="Active"
+              dataKey="active"
               stroke="#f97316"
               strokeWidth={2}
               dot={false}

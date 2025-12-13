@@ -1,10 +1,10 @@
-import { ReactNode, useState } from 'react';
+import { type ReactNode, useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { ChevronLeft, ChevronRight, Settings, Image as ImageIcon, RefreshCw } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Settings, Image as ImageIcon, RefreshCw, Loader2, Eye } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useImageGeneration } from '../context/ImageGenerationContext';
+import { useImageGenerationStore } from '../stores/useImageGenerationStore';
 
 interface InsightContainerProps {
     title: string;
@@ -21,7 +21,7 @@ interface InsightContainerProps {
         onQueryChange: (query: string) => void;
         placeholder?: string;
     };
-    headerActions?: ReactNode; // Keep for other potential actions, but Search has priority
+    headerActions?: ReactNode;
 }
 
 export default function InsightContainer({
@@ -37,22 +37,45 @@ export default function InsightContainer({
     searchConfig,
     headerActions,
 }: InsightContainerProps) {
-    // Access Global Generation Context
-    const { jobs, generateImage } = useImageGeneration();
+    // Access Global Generation Store
+    const { jobs, generateImage } = useImageGenerationStore();
     const job = jobs[pngUrl] || { status: 'idle' };
+
+    // Auto-resume processing on mount if stuck in 'processing' (Simulate "Resume")
+    useEffect(() => {
+        if (job.status === 'processing') {
+            // Ideally backend would handle this, but for now we re-trigger to ensure it completes
+            generateImage(pngUrl);
+        }
+    }, []); // Run once on mount per component instance
 
     // Modal States
     const [isConfigOpen, setIsConfigOpen] = useState(false);
     const [isPngPreviewOpen, setIsPngPreviewOpen] = useState(false);
 
     // Track if we are in "Generate PNG" mode or just "Settings" mode
-    const [isGeneratingPng, setIsGeneratingPng] = useState(false);
+    const [isGeneratingPng, setIsGeneratingPng] = useState(false); // Used for "Generate Now" inside Config
 
-    // Trigger Generation
-    const handleGenerateNow = () => {
-        // Close config and open PNG preview
+    // Action Handlers
+    const handleGenerateClick = () => {
+        // If config needed, might want to open config first. 
+        // Current flow: Open Config -> User Clicks "Generate Now" -> View Progress
+        setIsGeneratingPng(true);
+        setIsConfigOpen(true);
+    };
+
+    const handleViewProgressClick = () => {
         setIsPngPreviewOpen(true);
-        generateImage(pngUrl);
+    };
+
+    const handleViewReportClick = () => {
+        setIsPngPreviewOpen(true);
+    };
+
+    const handleGenerateNow = () => {
+        // Triggered from Config Modal
+        setIsPngPreviewOpen(true); // Switch to preview/progress view
+        generateImage(pngUrl, true); // Force new generation
     };
 
     const handleForceRefresh = () => {
@@ -64,13 +87,57 @@ export default function InsightContainer({
         setIsConfigOpen(true);
     };
 
-    const handleOpenGeneratePng = () => {
-        setIsGeneratingPng(true);
-        setIsConfigOpen(true);
+    // Derived Button State
+    const renderActionButton = () => {
+        switch (job.status) {
+            case 'processing':
+                return (
+                    <Button
+                        variant="outline"
+                        onClick={handleViewProgressClick}
+                        className="gap-2 border-amber-500/50 text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/30"
+                        title="View Generation Progress"
+                    >
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        View Progress
+                    </Button>
+                );
+            case 'ready':
+                return (
+                    <Button
+                        variant="outline"
+                        onClick={handleViewReportClick}
+                        className="gap-2 border-green-500/50 text-green-600 hover:text-green-700 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-950/30"
+                        title="View Generated Report"
+                    >
+                        <Eye className="h-4 w-4" />
+                        View Report
+                    </Button>
+                );
+            case 'error':
+                return (
+                    <Button
+                        variant="destructive"
+                        size="icon"
+                        onClick={handleGenerateClick}
+                        title="Retry Generation"
+                    >
+                        <RefreshCw className="h-4 w-4" />
+                    </Button>
+                );
+            default: // idle
+                return (
+                    <Button
+                        variant="outline"
+                        size="icon"
+                        onClick={handleGenerateClick}
+                        title="Generate PNG Report"
+                    >
+                        <ImageIcon className="h-5 w-5" />
+                    </Button>
+                );
+        }
     };
-
-    // Cleanup on unmount or when modal closes
-
 
     return (
         <div className="flex flex-col h-full w-full space-y-4">
@@ -123,14 +190,10 @@ export default function InsightContainer({
                             >
                                 <Settings className="h-5 w-5" />
                             </Button>
-                            <Button
-                                variant="outline"
-                                size="icon"
-                                onClick={handleOpenGeneratePng}
-                                title="Generate PNG Report"
-                            >
-                                <ImageIcon className="h-5 w-5" />
-                            </Button>
+
+                            {/* Dynamic Action Button */}
+                            {renderActionButton()}
+
                         </div>
                     </div>
                 </CardHeader>
@@ -203,10 +266,14 @@ export default function InsightContainer({
                 <DialogContent className="max-w-4xl w-full h-[80vh] flex flex-col">
                     <DialogHeader className="flex-shrink-0 flex flex-row items-center justify-between space-y-0">
                         <div>
-                            <DialogTitle>Generated Report</DialogTitle>
-                            <DialogDescription>Static image generated with current parameters.</DialogDescription>
+                            <DialogTitle>{job.status === 'processing' ? 'Generating Report...' : 'Generated Report'}</DialogTitle>
+                            <DialogDescription>
+                                {job.status === 'processing'
+                                    ? "Your report is being generated in the background."
+                                    : "Static image generated with current parameters."}
+                            </DialogDescription>
                         </div>
-                        {job.status !== 'loading' && (
+                        {job.status !== 'processing' && (
                             <Button
                                 variant="ghost"
                                 size="sm"
@@ -223,12 +290,13 @@ export default function InsightContainer({
                         {isPngPreviewOpen && (
                             <>
                                 {/* Loading State */}
-                                {job.status === 'loading' && (
+                                {job.status === 'processing' && (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center space-y-4 z-10 bg-background/80 backdrop-blur-sm">
                                         <Skeleton className="h-[400px] w-full max-w-2xl rounded-lg" />
                                         <div className="text-center space-y-2">
                                             <p className="font-semibold text-lg animate-pulse">Generating Visualization...</p>
-                                            <p className="text-sm text-muted-foreground">Please wait while the server processes your request.</p>
+                                            <p className="text-sm text-muted-foreground">This process is running in the background.</p>
+                                            <p className="text-xs text-muted-foreground">You can close this window and check back later.</p>
                                         </div>
                                     </div>
                                 )}
@@ -243,9 +311,9 @@ export default function InsightContainer({
                                 )}
 
                                 {/* Actual Image */}
-                                {job.status === 'success' && job.objectUrl && (
+                                {job.status === 'ready' && job.imageData && (
                                     <img
-                                        src={job.objectUrl}
+                                        src={job.imageData}
                                         alt={`${title} Report`}
                                         className="max-w-full max-h-full object-contain shadow-md"
                                     />

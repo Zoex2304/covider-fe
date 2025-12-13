@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "../api/client";
 import { API_ENDPOINTS } from "../api/endpoints";
 
+import type { AllDataResponse } from "@/features/data-tables/types";
+
 interface TableParams {
   page?: number;
   page_size?: number;
@@ -13,10 +15,10 @@ interface TableParams {
 }
 
 export const useAllData = (params: TableParams = {}) => {
-  return useQuery({
+  return useQuery<AllDataResponse>({
     queryKey: ["allData", params],
     queryFn: async () => {
-      const { data } = await apiClient.get(API_ENDPOINTS.ALL_DATA, { params });
+      const { data } = await apiClient.get<AllDataResponse>(API_ENDPOINTS.ALL_DATA, { params });
       return data;
     },
   });

@@ -6,7 +6,7 @@
 // Time Series
 // =======================
 export interface TimeSeriesData {
-  ObservationDate: string;
+  observationdate: string;
   Confirmed: number;
   Deaths: number;
   Recovered: number;
@@ -75,4 +75,3 @@ export interface ClusterItem {
 export interface ClusteringResponse {
   clusters: ClusterItem[];
 }
-

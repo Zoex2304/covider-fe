@@ -12,8 +12,7 @@ import {
     ReferenceLine,
     LabelList
 } from 'recharts';
-import { Input } from "@/components/ui/input";
-import { Search } from 'lucide-react';
+
 import { useAdvancedInsights } from '../hooks/useAdvancedInsights';
 import InsightContainer from './InsightContainer';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
@@ -173,7 +172,7 @@ export default function PopulationImpactAnalysisFeature({ isVisible, onNext, onP
                                 }}
                             />
 
-                            <Legend />
+                            <Legend verticalAlign="top" height={36} />
 
                             {refLine && (
                                 <ReferenceLine

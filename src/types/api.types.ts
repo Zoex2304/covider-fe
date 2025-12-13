@@ -37,11 +37,11 @@ export interface CountryData {
   Active: number;
   CFR: number;
   RecoveryRate: number;
-  ObservationDate: string;
+  observationdate: string;
 }
 
 export interface TimeSeriesPoint {
-  ObservationDate: string;
+  observationdate: string;
   Confirmed: number;
   Deaths: number;
   Recovered: number;

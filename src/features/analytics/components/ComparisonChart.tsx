@@ -23,7 +23,7 @@ import {
 export default function ComparisonChart() {
   const [selectedCountries, setSelectedCountries] = useState<string[]>(['US', 'India', 'Albania']);
   const [currentSelection, setCurrentSelection] = useState('');
-  const [metric, setMetric] = useState<'Confirmed' | 'Deaths' | 'Recovered' | 'Active'>('Confirmed');
+  const [metric, setMetric] = useState<'confirmed' | 'deaths' | 'recovered' | 'active'>('confirmed');
 
   const { data: countriesData } = useCountriesList();
   const { data, isLoading, error, refetch } = useCountryComparison(selectedCountries, metric);
@@ -66,10 +66,10 @@ export default function ComparisonChart() {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="Confirmed">Confirmed</SelectItem>
-              <SelectItem value="Deaths">Deaths</SelectItem>
-              <SelectItem value="Recovered">Recovered</SelectItem>
-              <SelectItem value="Active">Active</SelectItem>
+              <SelectItem value="confirmed">Confirmed</SelectItem>
+              <SelectItem value="deaths">Deaths</SelectItem>
+              <SelectItem value="recovered">Recovered</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -127,12 +127,12 @@ export default function ComparisonChart() {
             <ResponsiveContainer width="100%" height={400}>
               <RechartsBarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                <XAxis 
-                  dataKey="country" 
+                <XAxis
+                  dataKey="country"
                   className="text-xs"
                   tick={{ fill: 'currentColor' }}
                 />
-                <YAxis 
+                <YAxis
                   className="text-xs"
                   tick={{ fill: 'currentColor' }}
                   tickFormatter={(value) => {
@@ -142,19 +142,19 @@ export default function ComparisonChart() {
                     return String(value);
                   }}
                 />
-                <Tooltip 
+                <Tooltip
                   formatter={(value: number) => value.toLocaleString()}
-                  contentStyle={{ 
+                  contentStyle={{
                     backgroundColor: 'hsl(var(--background))',
                     border: '1px solid hsl(var(--border))',
                     borderRadius: '6px'
                   }}
                 />
                 <Legend />
-                <Bar 
-                  dataKey="value" 
+                <Bar
+                  dataKey="value"
                   name={metric}
-                  fill="hsl(var(--primary))" 
+                  fill="hsl(var(--primary))"
                   radius={[8, 8, 0, 0]}
                 />
               </RechartsBarChart>

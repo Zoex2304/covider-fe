@@ -1,27 +1,18 @@
 // ============================================================================
 // FILE: src/features/analytics/services/ComparisonDataTransformer.ts
 // ============================================================================
+import type { GeographicalCountry } from "@/features/countries/types/geographical";
 
 // ============================================================================
 // DOMAIN TYPES
 // ============================================================================
-interface CountryComparisonData {
-  Country: string;
-  Confirmed: number;
-  Deaths: number;
-  Recovered: number;
-  Active: number;
-  CFR: number;
-  RecoveryRate: number;
-  Date: string;
-}
 
 interface BarChartData {
   country: string;
   value: number;
 }
 
-interface TransformedComparisonData {
+export interface TransformedComparisonData {
   chartData: BarChartData[];
   snapshotDate: string | null;
 }
@@ -40,12 +31,12 @@ export class ComparisonDataTransformer {
    * Transform API response for BarChart consumption
    * 
    * @param apiData - Raw API response data
-   * @param metric - The metric to extract (Confirmed, Deaths, etc.)
+   * @param metric - The metric to extract (confirmed, deaths, etc.)
    * @returns Transformed data with chartData and metadata
    */
   transformForBarChart(
-    apiData: CountryComparisonData[],
-    metric: keyof Pick<CountryComparisonData, 'Confirmed' | 'Deaths' | 'Recovered' | 'Active'>
+    apiData: GeographicalCountry[],
+    metric: keyof Pick<GeographicalCountry, 'confirmed' | 'deaths' | 'recovered' | 'active'>
   ): TransformedComparisonData {
     const chartData = this.extractMetricValues(apiData, metric);
     const snapshotDate = this.extractSnapshotDate(apiData);
@@ -65,12 +56,12 @@ export class ComparisonDataTransformer {
    * @returns Array of country-value pairs
    */
   private extractMetricValues(
-    data: CountryComparisonData[],
-    metric: keyof Pick<CountryComparisonData, 'Confirmed' | 'Deaths' | 'Recovered' | 'Active'>
+    data: GeographicalCountry[],
+    metric: keyof Pick<GeographicalCountry, 'confirmed' | 'deaths' | 'recovered' | 'active'>
   ): BarChartData[] {
     return data.map(countryData => ({
-      country: countryData.Country,
-      value: countryData[metric],
+      country: countryData.country,
+      value: countryData[metric] as number,
     }));
   }
 
@@ -82,9 +73,9 @@ export class ComparisonDataTransformer {
    * @param data - Country comparison data
    * @returns Snapshot date or null if no data
    */
-  private extractSnapshotDate(data: CountryComparisonData[]): string | null {
+  private extractSnapshotDate(data: GeographicalCountry[]): string | null {
     if (data.length === 0) return null;
-    return data[0].Date;
+    return data[0].observationdate || null;
   }
 
   /**
@@ -94,10 +85,10 @@ export class ComparisonDataTransformer {
    * @param data - Country comparison data
    * @returns True if all dates match
    */
-  validateSnapshotConsistency(data: CountryComparisonData[]): boolean {
+  validateSnapshotConsistency(data: GeographicalCountry[]): boolean {
     if (data.length <= 1) return true;
-    
-    const firstDate = data[0].Date;
-    return data.every(item => item.Date === firstDate);
+
+    const firstDate = data[0].observationdate;
+    return data.every(item => item.observationdate === firstDate);
   }
 }

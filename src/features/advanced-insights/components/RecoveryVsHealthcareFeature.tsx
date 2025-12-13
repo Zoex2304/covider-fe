@@ -177,6 +177,7 @@ export default function RecoveryVsHealthcareFeature({ isVisible, onNext, onPrev,
                                 domain={[0, 100]}
                             />
                             <Tooltip cursor={{ strokeDasharray: '3 3' }} content={<CustomTooltip />} />
+                            <Legend verticalAlign="top" height={36} />
 
                             {/* Median Lines */}
                             {response && (

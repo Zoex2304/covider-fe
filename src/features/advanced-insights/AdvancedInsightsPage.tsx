@@ -12,7 +12,6 @@ import HealthcareSystemPerformanceFeature from "./components/HealthcareSystemPer
 import RecoverySpeedRankingFeature from "./components/RecoverySpeedRankingFeature";
 import RecoveryVsHealthcareFeature from "./components/RecoveryVsHealthcareFeature";
 import PopulationImpactAnalysisFeature from "./components/PopulationImpactAnalysisFeature";
-import { ImageGenerationProvider } from "./context/ImageGenerationContext";
 
 /**
  * AdvancedInsightsPage
@@ -58,25 +57,23 @@ export default function AdvancedInsightsPage() {
     };
 
     return (
-        <ImageGenerationProvider>
-            <div className="space-y-6 h-[calc(100vh-140px)] flex flex-col">
-                <PageHeader
-                    title="Advanced Pandemic Insights"
-                    description="Navigate through advanced analytical models and visualizations."
-                />
+        <div className="space-y-6 h-[calc(100vh-140px)] flex flex-col">
+            <PageHeader
+                title="Advanced Pandemic Insights"
+                description="Navigate through advanced analytical models and visualizations."
+            />
 
-                <div className="flex-1 w-full relative">
-                    {steps.map((Step, index) => (
-                        <Step.Component
-                            key={Step.id}
-                            isVisible={activeStep === index}
-                            onNext={handleNext}
-                            onPrev={handlePrev}
-                            state={Step.state as any} // Typing loose for the heterogeneity of state
-                        />
-                    ))}
-                </div>
+            <div className="flex-1 w-full relative">
+                {steps.map((Step, index) => (
+                    <Step.Component
+                        key={Step.id}
+                        isVisible={activeStep === index}
+                        onNext={handleNext}
+                        onPrev={handlePrev}
+                        state={Step.state as any} // Typing loose for the heterogeneity of state
+                    />
+                ))}
             </div>
-        </ImageGenerationProvider>
+        </div>
     );
 }

@@ -22,15 +22,16 @@ import {
   Legend,
 } from "recharts";
 import { formatNumber } from "@/utils/formatters";
-import { 
-  Activity, 
-  TrendingUp, 
-  TrendingDown, 
-  Users, 
+import {
+  Activity,
+  TrendingUp,
+  TrendingDown,
+  Users,
   MapPin,
   Globe,
   Calendar
 } from "lucide-react";
+import type { CountryDetailResponse, TimeSeriesResponse } from "../types/geographical";
 
 interface CountryDetailModalProps {
   open: boolean;
@@ -63,23 +64,28 @@ export default function CountryDetailModal({
     isLoading: detailsLoading,
     error: detailsError,
   } = useCountryDetails(country);
+
   const { data: timeline, isLoading: timelineLoading } =
     useTimeSeriesCountry(country);
+
+  const timelineData = (timeline as TimeSeriesResponse)?.data || [];
 
   if (!country) return null;
 
   const isLoading = detailsLoading || timelineLoading;
-  const countryData = details?.data;
+  // Use "as" if the hook isn't updated yet, or just rely on structure
+  const countryData = (details as CountryDetailResponse)?.data;
 
   // Calculate additional statistics
   const calculateRates = () => {
     if (!countryData) return null;
-    
+
+    // API v1 returns lowercase keys now
     const confirmed = countryData.confirmed || 0;
     const deaths = countryData.deaths || 0;
     const recovered = countryData.recovered || 0;
     const population = countryData.population_2024 || 0;
-    
+
     return {
       cfr: confirmed > 0 ? (deaths / confirmed) * 100 : 0,
       recoveryRate: confirmed > 0 ? (recovered / confirmed) * 100 : 0,
@@ -110,7 +116,7 @@ export default function CountryDetailModal({
         {countryData && !isLoading && (
           <div className="space-y-6">
             {/* Header with Flag Background */}
-            <div 
+            <div
               className="relative rounded-lg overflow-hidden h-32 bg-cover bg-center"
               style={{
                 backgroundImage: countryData.image_url ? `url(${countryData.image_url})` : 'none',
@@ -259,6 +265,7 @@ export default function CountryDetailModal({
                   <div className="flex justify-between items-center">
                     <span className="text-sm text-muted-foreground">Last Updated</span>
                     <Badge variant="secondary">
+                      {/* Handle optional date */}
                       {countryData.last_updated || 'N/A'}
                     </Badge>
                   </div>
@@ -297,14 +304,14 @@ export default function CountryDetailModal({
                     <CardTitle>Cases Over Time</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    {timeline?.data && timeline.data.length > 0 ? (
+                    {timelineData.length > 0 ? (
                       <div className="overflow-x-auto">
                         <div className="min-w-[600px]">
                           <ResponsiveContainer width="100%" height={300}>
-                            <LineChart data={timeline.data}>
+                            <LineChart data={timelineData}>
                               <CartesianGrid strokeDasharray="3 3" />
                               <XAxis
-                                dataKey="ObservationDate"
+                                dataKey="observationdate"
                                 tickFormatter={(value) =>
                                   new Date(value).toLocaleDateString("en-US", {
                                     month: "short",
@@ -313,12 +320,12 @@ export default function CountryDetailModal({
                                 }
                                 interval="preserveStartEnd"
                               />
-                              <YAxis 
+                              <YAxis
                                 tickFormatter={formatYAxisTick}
                                 width={60}
                               />
-                              <Tooltip 
-                                labelFormatter={(value) => 
+                              <Tooltip
+                                labelFormatter={(value) =>
                                   new Date(value).toLocaleDateString()
                                 }
                                 formatter={(value: number) => [formatTooltipValue(value), 'Cases']}
@@ -326,7 +333,7 @@ export default function CountryDetailModal({
                               <Legend />
                               <Line
                                 type="monotone"
-                                dataKey="Confirmed"
+                                dataKey="confirmed"
                                 stroke="#3b82f6"
                                 strokeWidth={2}
                                 name="Confirmed"
@@ -334,7 +341,7 @@ export default function CountryDetailModal({
                               />
                               <Line
                                 type="monotone"
-                                dataKey="Deaths"
+                                dataKey="deaths"
                                 stroke="#ef4444"
                                 strokeWidth={2}
                                 name="Deaths"
@@ -342,7 +349,7 @@ export default function CountryDetailModal({
                               />
                               <Line
                                 type="monotone"
-                                dataKey="Recovered"
+                                dataKey="recovered"
                                 stroke="#22c55e"
                                 strokeWidth={2}
                                 name="Recovered"
@@ -392,11 +399,11 @@ export default function CountryDetailModal({
                             >
                               <CartesianGrid strokeDasharray="3 3" />
                               <XAxis dataKey="name" />
-                              <YAxis 
+                              <YAxis
                                 tickFormatter={formatYAxisTick}
                                 width={60}
                               />
-                              <Tooltip 
+                              <Tooltip
                                 formatter={(value: number) => [formatTooltipValue(value), 'Cases']}
                               />
                               <Bar dataKey="value" />
