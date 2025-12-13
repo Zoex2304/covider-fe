@@ -9,7 +9,8 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { CHART_CONFIG } from "@/config/chart.config";`nimport { THEME_COLORS } from "@/config/theme";
+import { CHART_CONFIG } from "@/config/chart.config";
+import { THEME_COLORS } from "@/config/theme";
 
 interface PieChartProps {
   data: Array<{
@@ -69,5 +70,3 @@ export default function PieChart({
     </ResponsiveContainer>
   );
 }
-
-

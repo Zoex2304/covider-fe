@@ -16,6 +16,7 @@ import {
   ChevronsLeft,
   ChevronsRight,
 } from "lucide-react";
+import { APP_CONSTANTS } from "@/config/app.constants";
 
 interface DataTablePaginationProps<TData> {
   table: Table<TData>;
@@ -48,7 +49,7 @@ export default function DataTablePagination<TData>({
               <SelectValue placeholder={table.getState().pagination.pageSize} />
             </SelectTrigger>
             <SelectContent side="top">
-              {[10, 20, 30, 40, 50].map((pageSize) => (
+              {APP_CONSTANTS.pagination.pageSizeOptions.map((pageSize) => (
                 <SelectItem key={pageSize} value={`${pageSize}`}>
                   {pageSize}
                 </SelectItem>

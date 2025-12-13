@@ -2,6 +2,7 @@
 // FILE: src/utils/constants.ts
 // ============================================================================
 import { THEME_COLORS } from '@/config/theme';
+import { APP_CONSTANTS } from '@/config/app.constants';
 
 export const APP_NAME = "COVID-19 Dashboard";
 export const APP_VERSION = "1.0.0";
@@ -23,8 +24,20 @@ export const METRIC_LABELS = {
 
 export const METRIC_COLORS = THEME_COLORS.metrics;
 
-export const TABLE_PAGE_SIZES = [10, 20, 30, 40, 50] as const;
+/**
+ * @deprecated Use APP_CONSTANTS.pagination.pageSizeOptions instead
+ * Re-exported for backwards compatibility
+ */
+export const TABLE_PAGE_SIZES = APP_CONSTANTS.pagination.pageSizeOptions;
 
-export const PREDICTION_DAYS_OPTIONS = [7, 14, 30] as const;
+/**
+ * @deprecated Use APP_CONSTANTS.options.predictionDays instead
+ * Re-exported for backwards compatibility
+ */
+export const PREDICTION_DAYS_OPTIONS = APP_CONSTANTS.options.predictionDays;
 
-export const TOP_COUNTRIES_OPTIONS = [10, 20, 30, 50] as const;
+/**
+ * @deprecated Use APP_CONSTANTS.options.topCountries instead
+ * Re-exported for backwards compatibility
+ */
+export const TOP_COUNTRIES_OPTIONS = APP_CONSTANTS.options.topCountries;

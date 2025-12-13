@@ -177,11 +177,11 @@ export function useAdvancedInsights() {
         useResilienceQuadrant,
         useInfectionPenetration,
         useNormalizedWaves,
-        useCfrPopulationBubble,
         useAvailableCountries,
         useHealthcareSystemPerformance,
         useRecoverySpeedRanking,
         useRecoveryVsHealthcare,
         usePopulationImpactAnalysis,
+        cfrPopulationBubble: useCfrPopulationBubble,
     };
 }

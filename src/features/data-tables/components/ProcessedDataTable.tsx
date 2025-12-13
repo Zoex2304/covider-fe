@@ -2,6 +2,7 @@
 // FILE: src/features/data-tables/components/ProcessedDataTable.tsx
 // ============================================================================
 import { useState, useMemo } from "react";
+import { APP_CONSTANTS } from "@/config/app.constants";
 import {
   useReactTable,
   getCoreRowModel,
@@ -14,6 +15,7 @@ import type {
   ColumnDef,
   SortingState,
   ColumnFiltersState,
+  PaginationState,
 } from "@tanstack/react-table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -55,9 +57,9 @@ export default function ProcessedDataTable() {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
   const [globalFilter, setGlobalFilter] = useState("");
-  const [pagination, setPagination] = useState({
+  const [pagination, setPagination] = useState<PaginationState>({
     pageIndex: 0,
-    pageSize: 20,
+    pageSize: APP_CONSTANTS.pagination.defaultPageSize,
   });
 
   const { data, isLoading, error, refetch } = useAllData({
