@@ -1,4 +1,5 @@
-import { createContext, useState, useEffect, useCallback } from 'react';
+/* eslint-disable react-refresh/only-export-components */
+import { createContext, useState, useEffect, useCallback, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { apiClient } from '@/services/api/client';
 
@@ -23,9 +24,14 @@ export function ImageGenerationProvider({ children }: { children: ReactNode }) {
     const [jobs, setJobs] = useState<Record<string, GenerationJob>>({});
 
     // Cleanup object URLs on unmount to prevent leaks
+    const jobsRef = useRef(jobs);
+    useEffect(() => {
+        jobsRef.current = jobs;
+    }, [jobs]);
+
     useEffect(() => {
         return () => {
-            Object.values(jobs).forEach(job => {
+            Object.values(jobsRef.current).forEach(job => {
                 if (job.objectUrl) URL.revokeObjectURL(job.objectUrl);
             });
         };
@@ -68,7 +74,7 @@ export function ImageGenerationProvider({ children }: { children: ReactNode }) {
 
                             setJobs(prev => ({ ...prev, [url]: { status: 'success', blob, objectUrl } }));
                             return;
-                        } catch (e) {
+                        } catch {
                             localStorage.removeItem(cacheKey);
                         }
                     }

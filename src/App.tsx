@@ -1,8 +1,7 @@
-import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { ThemeProvider } from './providers/ThemeProvider';
-import { Toaster } from '@/components/ui/toaster';
+import { ThemeProvider } from './app/providers/ThemeProvider';
+import { Toaster } from '@/components/ui/sonner';
 import MainLayout from './components/layout/MainLayout';
 import DashboardPage from './features/dashboard/DashboardPage';
 import AnalyticsPage from './features/analytics/AnalyticsPage';
@@ -44,3 +43,4 @@ function App() {
     </QueryClientProvider>
   );
 }
+export default App;

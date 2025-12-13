@@ -13,7 +13,7 @@ import type {
   ViewResult,
   ValidationResult,
 } from '../types';
-import { isStaticReport, isDynamicReport } from '../types';
+import { isStaticReport } from '../types';
 import { reportRepository } from '../repositories/reportRepository';
 import { reportApiService } from './reportApiService';
 import {
@@ -32,7 +32,7 @@ import { BLOB_CLEANUP_DELAY, DOWNLOAD_DELAY } from '../constants/reportConfigs';
 
 export class ReportService {
   // ===== Path Parameter Configuration =====
-  
+
   /**
    * Map of report IDs that use path parameters and their configuration
    */
@@ -40,12 +40,12 @@ export class ReportService {
     pathParams: string[]; // Parameter keys that should be path parameters
     template: string; // URL template with {param} placeholders
   }> = {
-    'epidemic-waves': {
-      pathParams: ['country'],
-      template: '/api/v1/advanced-analytics/epidemic-waves/{country}'
-    },
-    // Add other reports with path parameters here as needed
-  };
+      'epidemic-waves': {
+        pathParams: ['country'],
+        template: '/api/v1/advanced-analytics/epidemic-waves/{country}'
+      },
+      // Add other reports with path parameters here as needed
+    };
 
   /**
    * Check if a report uses path parameters
@@ -58,7 +58,7 @@ export class ReportService {
    * Extract path parameters from the parameters object
    */
   private extractPathAndQueryParams(
-    report: DynamicReport, 
+    report: DynamicReport,
     params: ReportParams
   ): { pathParams: ReportParams; queryParams: ReportParams } {
     const pathParams: ReportParams = {};
@@ -70,12 +70,14 @@ export class ReportService {
     }
 
     const config = this.pathParameterConfig[report.id];
-    
+
     Object.entries(params).forEach(([key, value]) => {
       if (config.pathParams.includes(key)) {
-        pathParams[key] = value;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (pathParams as any)[key] = value;
       } else {
-        queryParams[key] = value;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (queryParams as any)[key] = value;
       }
     });
 
@@ -91,7 +93,7 @@ export class ReportService {
     queryParams: ReportParams
   ): string {
     let url = baseTemplate;
-    
+
     // Replace path parameters in the template
     Object.entries(pathParams).forEach(([key, value]) => {
       url = url.replace(`{${key}}`, encodeURIComponent(value));
@@ -155,7 +157,7 @@ export class ReportService {
       // Handle reports with path parameters
       const config = this.pathParameterConfig[report.id];
       const { pathParams, queryParams } = this.extractPathAndQueryParams(report, params);
-      
+
       url = this.buildUrlWithPathParams(config.template, pathParams, queryParams);
       finalParams = { ...pathParams, ...queryParams };
     } else {

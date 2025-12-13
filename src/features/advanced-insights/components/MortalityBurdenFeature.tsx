@@ -9,6 +9,7 @@ import {
     ResponsiveContainer,
     Cell
 } from 'recharts';
+import type { TooltipProps } from 'recharts';
 import { useAdvancedInsights } from '../hooks/useAdvancedInsights';
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -17,7 +18,7 @@ import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { ChartSkeleton } from './ChartSkeleton';
 
 // Tooltip component (Reused)
-const CustomTooltip = ({ active, payload, label }: any) => {
+const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
     if (active && payload && payload.length) {
         const data = payload[0].payload;
         return (

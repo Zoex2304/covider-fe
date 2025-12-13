@@ -43,7 +43,7 @@ export interface CovidDataRow {
   alpha3: string | null;
   region: string | null;
   subregion: string | null;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface PaginationMeta {

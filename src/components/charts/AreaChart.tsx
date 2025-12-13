@@ -39,7 +39,7 @@ export default function AreaChart({
     <ResponsiveContainer width="100%" height={height}>
       <RechartsAreaChart data={data}>
         <defs>
-          {areas.map((area, index) => (
+          {areas.map((area) => (
             <linearGradient
               key={area.dataKey}
               id={`color${area.dataKey}`}

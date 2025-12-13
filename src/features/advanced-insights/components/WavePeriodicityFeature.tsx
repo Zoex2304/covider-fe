@@ -83,7 +83,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
     const waveInfo = response?.waves_info || [];
 
     // Helper to generate reference areas for waves
-    const waveRegions = waveInfo.map((wave, _index) => {
+    const waveRegions = waveInfo.map((wave) => {
         // Find start and end date from daily_data matching this wave_number
         // Optimally, backend would send start/end, but we can compute or estimate.
         // Or simpler: Plot the colored line segments?

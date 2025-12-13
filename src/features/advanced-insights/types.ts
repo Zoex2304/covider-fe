@@ -5,7 +5,7 @@
 export interface APIResponse<T> {
   status: string;
   data: T;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface HealthcareCollapseResponse {

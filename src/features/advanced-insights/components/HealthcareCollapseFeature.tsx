@@ -14,6 +14,7 @@ import {
     Scatter,
 } from 'recharts';
 import { useAdvancedInsights } from '../hooks/useAdvancedInsights';
+import type { CountryStats } from '../types';
 import { CountrySelector } from './CountrySelector';
 import { Label } from "@/components/ui/label";
 import InsightContainer from './InsightContainer';
@@ -42,7 +43,7 @@ export default function HealthcareCollapseFeature({ isVisible, onNext, onPrev, s
     const countryList = countriesData?.countries
         ? (typeof countriesData.countries[0] === 'string'
             ? countriesData.countries as string[]
-            : (countriesData.countries as any[]).map(c => c.name))
+            : (countriesData.countries as CountryStats[]).map(c => c.name))
         : ['Indonesia', 'Malaysia', 'Singapore', 'Thailand', 'Vietnam'];
 
     const chartData = useMemo(() => {

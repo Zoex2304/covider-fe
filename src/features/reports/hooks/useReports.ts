@@ -8,7 +8,6 @@ import { useState, useCallback, useMemo } from 'react';
 import { reportService } from '../services/reportService';
 import type {
   Report,
-  StaticReport,
   DynamicReport,
   ReportParams,
   ReportEndpointData,

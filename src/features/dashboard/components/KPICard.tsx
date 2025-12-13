@@ -4,7 +4,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowUpRight, ArrowDownRight } from "lucide-react";
 import { cn } from "@/utils/cn";
-import { formatNumber, formatPercentage } from "@/utils/formatters";
+import { formatNumber } from "@/utils/formatters";
 
 interface KPICardProps {
   kpi: {

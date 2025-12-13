@@ -34,7 +34,7 @@ export default function GeographicalChart() {
     // Sort by metric value descending untuk konsistensi visual
     return [...rawData]
       .sort((a, b) => b[metric] - a[metric])
-      .map((item: any, index: number) => ({
+      .map((item: { [key: string]: number }, index: number) => ({
         ...item,
         // Tambahkan ranking
         rank: index + 1,
@@ -131,7 +131,7 @@ export default function GeographicalChart() {
             width={80}
           />
           <Tooltip
-            formatter={(value: number, name: string) => [
+            formatter={(value: number) => [
               value.toLocaleString(),
               metric
             ]}

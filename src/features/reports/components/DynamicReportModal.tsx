@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Label } from '@/components/ui/label';
 import { Download, Eye, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { CustomAlert, CustomAlertDescription } from './CustomAlert';
+
 import { useDynamicReportParams } from '../hooks/useReports';
 import DataAvailabilityAlert from './DataAvailabilityAlert';
 import type { DynamicReport, ReportParams } from '../types';
@@ -228,8 +228,8 @@ export default function DynamicReportModal({
           <Alert className="border-blue-200 bg-blue-50 dark:bg-blue-950/20 dark:border-blue-800">
             <Loader2 className="h-4 w-4 text-blue-600 dark:text-blue-400 animate-spin shrink-0" />
             <AlertDescription className="text-blue-800 dark:text-blue-300">
-              {currentAction === 'view' 
-                ? 'Loading report preview...' 
+              {currentAction === 'view'
+                ? 'Loading report preview...'
                 : 'Preparing download...'}
             </AlertDescription>
           </Alert>

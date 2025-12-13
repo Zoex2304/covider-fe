@@ -76,7 +76,7 @@ export default function NormalizedWavesFeature({
     const countryNames = Object.keys(data.data);
     if (countryNames.length === 0) return [];
 
-    const dateMap = new Map<string, Record<string, any>>();
+    const dateMap = new Map<string, Record<string, number | string>>();
 
     countryNames.forEach((country) => {
       data.data[country].forEach((point) => {

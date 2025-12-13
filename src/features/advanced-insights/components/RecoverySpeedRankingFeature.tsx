@@ -83,7 +83,7 @@ export default function RecoverySpeedRankingFeature({ isVisible, onNext, onPrev,
                 <p className="text-xs text-muted-foreground">Adjust the number of countries displayed.</p>
             </div>
 
-            <Tabs defaultValue="fastest" value={viewMode} onValueChange={(v) => setViewMode(v as any)} className="w-full">
+            <Tabs defaultValue="fastest" value={viewMode} onValueChange={(v) => setViewMode(v as 'fastest' | 'slowest')} className="w-full">
                 <TabsList className="grid w-full grid-cols-2">
                     <TabsTrigger value="fastest">Fastest Recovery</TabsTrigger>
                     <TabsTrigger value="slowest">Slowest Recovery</TabsTrigger>

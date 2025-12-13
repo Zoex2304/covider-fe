@@ -47,7 +47,7 @@ export default function InsightContainer({
             // Ideally backend would handle this, but for now we re-trigger to ensure it completes
             generateImage(pngUrl);
         }
-    }, []); // Run once on mount per component instance
+    }, [job.status, generateImage, pngUrl]); // Check status on mount/update
 
     // Modal States
     const [isConfigOpen, setIsConfigOpen] = useState(false);
