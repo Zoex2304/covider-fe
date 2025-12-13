@@ -157,7 +157,6 @@ export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }
             pngUrl={pngUrl}
             onNext={onNext}
             onPrev={onPrev}
-            hasNext={false}
         >
             <div className="h-full w-full min-h-[600px]">
                 {isLoading ? (

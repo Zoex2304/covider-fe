@@ -264,5 +264,66 @@ export interface RecoveryVsHealthcareCountry {
     recovery_rate_pct: number;
 }
 
+export interface PopulationImpactAnalysisResponse {
+    status: string;
+    meta: {
+        title: string;
+        methodology: string;
+        description: string;
+    };
+    visualization_meta: {
+        x_axis: {
+            data_key: string;
+            scale: string;
+            label: string;
+            domain: (string | number)[];
+        };
+        y_axis: {
+            data_key: string;
+            scale: string;
+            label: string;
+            unit: string;
+        };
+        bubble_size: {
+            data_key: string;
+            label: string;
+        };
+        group_by: {
+            data_key: string;
+            type: string;
+        };
+        reference_lines: {
+            y: number;
+            label: string;
+            stroke: string;
+            stroke_dasharray: string;
+            description: string;
+        }[];
+    };
+    statistics: {
+        correlation_coefficient: number;
+        correlation_strength: string;
+        interpretation: string;
+        sample_size: number;
+        statistics_summary: {
+            highest_deaths_per_1m: number;
+            lowest_deaths_per_1m: number;
+            average_deaths_per_1m: number;
+            median_deaths_per_1m: number;
+            average_survival_rate: number;
+        };
+    };
+    data: {
+        country: string;
+        continent: string;
+        population_raw: number;
+        log_population: number;
+        total_deaths: number;
+        total_cases: number;
+        deaths_per_1m: number;
+        survival_rate: number;
+    }[];
+}
+
 
 

@@ -11,6 +11,7 @@ import CfrPopulationBubbleFeature from "./components/CfrPopulationBubbleFeature"
 import HealthcareSystemPerformanceFeature from "./components/HealthcareSystemPerformanceFeature";
 import RecoverySpeedRankingFeature from "./components/RecoverySpeedRankingFeature";
 import RecoveryVsHealthcareFeature from "./components/RecoveryVsHealthcareFeature";
+import PopulationImpactAnalysisFeature from "./components/PopulationImpactAnalysisFeature";
 
 /**
  * AdvancedInsightsPage
@@ -44,6 +45,7 @@ export default function AdvancedInsightsPage() {
         { id: 'recovery-speed', Component: RecoverySpeedRankingFeature, state: { topN: rsTopN, setTopN: setRsTopN } },
         { id: 'recovery-vs-healthcare', Component: RecoveryVsHealthcareFeature, state: { topN: rvhTopN, setTopN: setRvhTopN } },
         { id: 'cfr-bubble', Component: CfrPopulationBubbleFeature, state: {} },
+        { id: 'population-impact', Component: PopulationImpactAnalysisFeature, state: {} },
     ];
 
     const handleNext = () => {

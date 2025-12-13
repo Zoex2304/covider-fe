@@ -13,7 +13,8 @@ import type {
     AvailableCountriesResponse,
     HealthcareSystemPerformanceResponse,
     RecoverySpeedRankingResponse,
-    RecoveryVsHealthcareResponse
+    RecoveryVsHealthcareResponse,
+    PopulationImpactAnalysisResponse
 } from '../types';
 
 export function useAdvancedInsights() {
@@ -157,6 +158,17 @@ export function useAdvancedInsights() {
         },
     });
 
+    const populationImpactAnalysis = () => useQuery({
+        queryKey: ['population-impact-analysis'],
+        queryFn: async () => {
+            const { data } = await apiClient.get<PopulationImpactAnalysisResponse>(API_ENDPOINTS.POPULATION_IMPACT_ANALYSIS, {
+                params: { format: 'json' },
+                ...noTimeoutConfig
+            });
+            return data;
+        },
+    });
+
     return {
         healthcareCollapse,
         doublingTimeEvolution,
@@ -170,5 +182,6 @@ export function useAdvancedInsights() {
         healthcareSystemPerformance,
         recoverySpeedRanking,
         recoveryVsHealthcare,
+        populationImpactAnalysis,
     };
 }

@@ -85,4 +85,5 @@ export const API_ENDPOINTS = {
   RECOVERY_SPEED_RANKING: '/api/v1/advanced-insights/recovery-speed-ranking',
   HEALTHCARE_SYSTEM_PERFORMANCE: '/api/v1/advanced-insights/healthcare-system-performance',
   AVAILABLE_COUNTRIES: '/api/v1/advanced-insights/available-countries',
+  POPULATION_IMPACT_ANALYSIS: '/api/v1/advanced-insights/population-impact-analysis',
 } as const;
