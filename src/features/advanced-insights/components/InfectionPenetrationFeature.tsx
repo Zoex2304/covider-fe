@@ -30,8 +30,8 @@ interface FeatureProps {
 
 export default function InfectionPenetrationFeature({ isVisible, onNext, onPrev, state }: FeatureProps) {
     const { topN, setTopN } = state;
-    const { infectionPenetration } = useAdvancedInsights();
-    const { data, isLoading } = infectionPenetration(topN);
+    const { useInfectionPenetration } = useAdvancedInsights();
+    const { data, isLoading } = useInfectionPenetration(topN);
 
     if (!isVisible) return null;
 

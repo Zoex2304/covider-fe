@@ -30,7 +30,7 @@ export default function ReportsPage() {
       if (!result.success) {
         toast.error(`Failed to load report: ${result.error}`);
       }
-    } catch (error) {
+    } catch {
       toast.error('An error occurred while viewing the report');
     }
   };
@@ -46,7 +46,7 @@ export default function ReportsPage() {
       } else {
         toast.error(`Download failed: ${result.error}`);
       }
-    } catch (error) {
+    } catch {
       toast.error('An error occurred while downloading the report');
     } finally {
       setDownloadingReportId(null);
@@ -85,7 +85,7 @@ export default function ReportsPage() {
       }
 
       setDynamicModalOpen(false);
-    } catch (error) {
+    } catch {
       toast.error(`Failed to ${action} report`);
     } finally {
       if (action === 'download') {
@@ -108,7 +108,7 @@ export default function ReportsPage() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {staticReports.map((report) => {
               const isDownloading = downloadingReportId === report.id;
-              
+
               return (
                 <Card key={report.id}>
                   <CardHeader>
@@ -155,7 +155,7 @@ export default function ReportsPage() {
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {dynamicReports.map((report) => {
               const isDownloading = downloadingReportId === report.id;
-              
+
               return (
                 <Card key={report.id}>
                   <CardHeader>

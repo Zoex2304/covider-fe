@@ -16,6 +16,10 @@ import { useAdvancedInsights } from '../hooks/useAdvancedInsights';
 import InsightContainer from './InsightContainer';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { ChartSkeleton } from './ChartSkeleton';
+import type { EmptyState } from '../types/feature-states.types';
+import type { ResilienceQuadrantResponse } from '../types';
+
+type ResilienceDataPoint = ResilienceQuadrantResponse['data'][0];
 
 const QUADRANT_COLORS = {
     "Safe Havens": "#2ecc71", // Green (Updated to match user snippet)
@@ -24,9 +28,19 @@ const QUADRANT_COLORS = {
     "Collapse Zone": "#e74c3c" // Red (Updated)
 };
 
+interface CustomSmartLabelProps {
+    x?: number;
+    y?: number;
+    payload?: {
+        country: string;
+        population_2024: number;
+        quadrant: string;
+    };
+}
+
 // --- Custom Smart Label Component ---
-const CustomSmartLabel = (props: any) => {
-    const { x, y, payload } = props;
+const CustomSmartLabel = (props: CustomSmartLabelProps) => {
+    const { x = 0, y = 0, payload } = props;
 
     // Filter: Only show label for major countries or outliers (Pop > 50M)
     // Safety check first
@@ -76,12 +90,12 @@ interface FeatureProps {
     isVisible: boolean;
     onNext: () => void;
     onPrev: () => void;
-    state: {};
+    state: EmptyState;
 }
 
 export default function ResilienceQuadrantFeature({ isVisible, onNext, onPrev }: FeatureProps) {
-    const { resilienceQuadrant } = useAdvancedInsights();
-    const { data, isLoading } = resilienceQuadrant();
+    const { useResilienceQuadrant } = useAdvancedInsights();
+    const { data, isLoading } = useResilienceQuadrant();
     const [searchQuery, setSearchQuery] = useState('');
 
     const highlightedData = useMemo(() => {
@@ -94,7 +108,7 @@ export default function ResilienceQuadrantFeature({ isVisible, onNext, onPrev }:
     const { series, medianCases, medianDeaths } = useMemo(() => {
         if (!data?.data) return { series: {}, medianCases: 0, medianDeaths: 0 };
 
-        const groups: Record<string, any[]> = {
+        const groups: Record<string, ResilienceDataPoint[]> = {
             "Safe Havens": [],
             "Survivors": [],
             "Overwhelmed": [],

@@ -15,7 +15,7 @@ export interface CovidDataRow {
   cfr?: number;
   recoveryrate?: number;
   observationdate: string;
-  [key: string]: any;
+  [key: string]: string | number | undefined;
 }
 
 export const createCovidDataColumns = (): ColumnDef<CovidDataRow>[] => [

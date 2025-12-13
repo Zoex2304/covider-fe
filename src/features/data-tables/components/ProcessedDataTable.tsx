@@ -797,7 +797,7 @@ export default function ProcessedDataTable() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <Button variant="outline" className="flex items-center gap-2">
+            <Button variant="outline" className="flex items-center gap-2" onClick={handleExportCSV}>
               <Download className="h-4 w-4" />
               Export
             </Button>

@@ -1,9 +1,8 @@
 import { cn } from "@/lib/utils";
 
-interface CustomChartTooltipProps {
-    active?: boolean;
-    payload?: any[];
-    label?: string | number;
+import type { TooltipProps } from 'recharts';
+
+interface CustomChartTooltipProps extends TooltipProps<number, string> {
     className?: string;
     hideLabel?: boolean;
 }
@@ -24,7 +23,7 @@ export function CustomChartTooltip({
     }
 
     // Helper to format values elegantly
-    const formatValue = (value: any) => {
+    const formatValue = (value: number | string) => {
         if (typeof value === 'number') {
             return value.toLocaleString(undefined, { maximumFractionDigits: 2 });
         }
@@ -62,7 +61,7 @@ export function CustomChartTooltip({
                             <div className="flex flex-1 justify-between items-center gap-4 text-xs">
                                 <span className="text-muted-foreground">{item.name}</span>
                                 <span className="font-mono font-medium text-popover-foreground">
-                                    {formatValue(item.value)}
+                                    {formatValue(item.value ?? '')}
                                 </span>
                             </div>
                         </div>

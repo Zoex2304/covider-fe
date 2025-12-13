@@ -10,19 +10,29 @@ import {
     ResponsiveContainer,
     ReferenceLine,
     Cell,
-    LabelList
+    LabelList,
 } from 'recharts';
+import type { TooltipProps } from 'recharts';
 import { useAdvancedInsights } from '../hooks/useAdvancedInsights';
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import InsightContainer from './InsightContainer';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { ChartSkeleton } from './ChartSkeleton';
+import type { TopNState } from '../types/feature-states.types';
 
+type ScatterDataPoint = {
+    country: string;
+    healthcare_index: number;
+    recovery_speed_score: number;
+    avg_peak_to_trough_days: number;
+    recovery_rate_pct: number;
+    avg_cfr: number;
+};
 // Tooltip component
-const CustomTooltip = ({ active, payload }: any) => {
+const CustomTooltip = ({ active, payload }: TooltipProps<number, string>) => {
     if (active && payload && payload.length) {
-        const data = payload[0].payload;
+        const data = payload[0].payload as ScatterDataPoint;
         return (
             <div className="bg-popover border text-popover-foreground p-3 rounded shadow-md text-sm min-w-[200px]">
                 <p className="font-bold mb-2 border-b pb-1">{data.country}</p>
@@ -58,16 +68,13 @@ interface FeatureProps {
     isVisible: boolean;
     onNext: () => void;
     onPrev: () => void;
-    state: {
-        topN: number;
-        setTopN: (v: number) => void;
-    };
+    state: TopNState;
 }
 
 export default function RecoveryVsHealthcareFeature({ isVisible, onNext, onPrev, state }: FeatureProps) {
     const { topN, setTopN } = state;
-    const { recoveryVsHealthcare } = useAdvancedInsights();
-    const { data: response, isLoading } = recoveryVsHealthcare(topN);
+    const { useRecoveryVsHealthcare } = useAdvancedInsights();
+    const { data: response, isLoading } = useRecoveryVsHealthcare(topN);
 
     // Combine all countries for the scatter plot
     const allCountries = useMemo(() => {

@@ -12,6 +12,7 @@ import HealthcareSystemPerformanceFeature from "./components/HealthcareSystemPer
 import RecoverySpeedRankingFeature from "./components/RecoverySpeedRankingFeature";
 import RecoveryVsHealthcareFeature from "./components/RecoveryVsHealthcareFeature";
 import PopulationImpactAnalysisFeature from "./components/PopulationImpactAnalysisFeature";
+import type { InsightFeatureProps, InsightFeatureState } from "./types/feature-states.types";
 
 /**
  * AdvancedInsightsPage
@@ -33,20 +34,72 @@ export default function AdvancedInsightsPage() {
     const [rsTopN, setRsTopN] = useState(10);
     const [rvhTopN, setRvhTopN] = useState(20);
 
-    const steps = [
-        { id: 'healthcare-collapse', Component: HealthcareCollapseFeature, state: { country: hcCountry, setCountry: setHcCountry } },
-        { id: 'doubling-time', Component: DoublingTimeFeature, state: { countries: dtCountries, setCountries: setDtCountries } },
-        { id: 'wave-periodicity', Component: WavePeriodicityFeature, state: { country: wpCountry, setCountry: setWpCountry } },
-        { id: 'resilience-quadrant', Component: ResilienceQuadrantFeature, state: {} },
-        { id: 'normalized-waves', Component: NormalizedWavesFeature, state: { countries: nwCountries, setCountries: setNwCountries } },
-        { id: 'mortality-burden', Component: MortalityBurdenFeature, state: { topN: mbTopN, setTopN: setMbTopN } },
-        { id: 'infection-penetration', Component: InfectionPenetrationFeature, state: { topN: ipTopN, setTopN: setIpTopN } },
-        { id: 'healthcare-performance', Component: HealthcareSystemPerformanceFeature, state: { topN: hspTopN, setTopN: setHspTopN } },
-        { id: 'recovery-speed', Component: RecoverySpeedRankingFeature, state: { topN: rsTopN, setTopN: setRsTopN } },
-        { id: 'recovery-vs-healthcare', Component: RecoveryVsHealthcareFeature, state: { topN: rvhTopN, setTopN: setRvhTopN } },
-        { id: 'cfr-bubble', Component: CfrPopulationBubbleFeature, state: {} },
-        { id: 'population-impact', Component: PopulationImpactAnalysisFeature, state: {} },
-    ];
+    const steps: {
+        id: string;
+        Component: React.ComponentType<InsightFeatureProps>;
+        state: InsightFeatureState;
+    }[] = [
+            {
+                id: 'healthcare-collapse',
+                Component: HealthcareCollapseFeature as unknown as React.ComponentType<InsightFeatureProps>,
+                state: { country: hcCountry, setCountry: setHcCountry }
+            },
+            {
+                id: 'doubling-time',
+                Component: DoublingTimeFeature as unknown as React.ComponentType<InsightFeatureProps>,
+                state: { countries: dtCountries, setCountries: setDtCountries }
+            },
+            {
+                id: 'wave-periodicity',
+                Component: WavePeriodicityFeature as unknown as React.ComponentType<InsightFeatureProps>,
+                state: { country: wpCountry, setCountry: setWpCountry }
+            },
+            {
+                id: 'resilience-quadrant',
+                Component: ResilienceQuadrantFeature as unknown as React.ComponentType<InsightFeatureProps>,
+                state: {}
+            },
+            {
+                id: 'normalized-waves',
+                Component: NormalizedWavesFeature as unknown as React.ComponentType<InsightFeatureProps>,
+                state: { countries: nwCountries, setCountries: setNwCountries }
+            },
+            {
+                id: 'mortality-burden',
+                Component: MortalityBurdenFeature as unknown as React.ComponentType<InsightFeatureProps>,
+                state: { topN: mbTopN, setTopN: setMbTopN }
+            },
+            {
+                id: 'infection-penetration',
+                Component: InfectionPenetrationFeature as unknown as React.ComponentType<InsightFeatureProps>,
+                state: { topN: ipTopN, setTopN: setIpTopN }
+            },
+            {
+                id: 'healthcare-performance',
+                Component: HealthcareSystemPerformanceFeature as unknown as React.ComponentType<InsightFeatureProps>,
+                state: { topN: hspTopN, setTopN: setHspTopN }
+            },
+            {
+                id: 'recovery-speed',
+                Component: RecoverySpeedRankingFeature as unknown as React.ComponentType<InsightFeatureProps>,
+                state: { topN: rsTopN, setTopN: setRsTopN }
+            },
+            {
+                id: 'recovery-vs-healthcare',
+                Component: RecoveryVsHealthcareFeature as unknown as React.ComponentType<InsightFeatureProps>,
+                state: { topN: rvhTopN, setTopN: setRvhTopN }
+            },
+            {
+                id: 'cfr-bubble',
+                Component: CfrPopulationBubbleFeature as unknown as React.ComponentType<InsightFeatureProps>,
+                state: {}
+            },
+            {
+                id: 'population-impact',
+                Component: PopulationImpactAnalysisFeature as unknown as React.ComponentType<InsightFeatureProps>,
+                state: {}
+            },
+        ];
 
     const handleNext = () => {
         if (activeStep < steps.length - 1) setActiveStep(s => s + 1);
@@ -70,7 +123,7 @@ export default function AdvancedInsightsPage() {
                         isVisible={activeStep === index}
                         onNext={handleNext}
                         onPrev={handlePrev}
-                        state={Step.state as any} // Typing loose for the heterogeneity of state
+                        state={Step.state}
                     />
                 ))}
             </div>

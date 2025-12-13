@@ -7,8 +7,9 @@ import {
     Tooltip,
     Legend,
     ResponsiveContainer,
-    Cell
+    Cell,
 } from 'recharts';
+import type { TooltipProps } from 'recharts';
 import { useAdvancedInsights } from '../hooks/useAdvancedInsights';
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -16,9 +17,10 @@ import InsightContainer from './InsightContainer';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { ChartSkeleton } from './ChartSkeleton';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import type { TopNState } from '../types/feature-states.types';
 
 // Tooltip component
-const CustomTooltip = ({ active, payload, label }: any) => {
+const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
     if (active && payload && payload.length) {
         const data = payload[0].payload;
         return (
@@ -47,16 +49,13 @@ interface FeatureProps {
     isVisible: boolean;
     onNext: () => void;
     onPrev: () => void;
-    state: {
-        topN: number;
-        setTopN: (v: number) => void;
-    };
+    state: TopNState;
 }
 
 export default function HealthcareSystemPerformanceFeature({ isVisible, onNext, onPrev, state }: FeatureProps) {
     const { topN, setTopN } = state;
-    const { healthcareSystemPerformance } = useAdvancedInsights();
-    const { data: response, isLoading } = healthcareSystemPerformance(topN);
+    const { useHealthcareSystemPerformance } = useAdvancedInsights();
+    const { data: response, isLoading } = useHealthcareSystemPerformance(topN);
 
     // Dynamic height calculation
     const chartHeight = Math.max(500, topN * 40);
@@ -155,7 +154,7 @@ export default function HealthcareSystemPerformanceFeature({ isVisible, onNext, 
                                 <Tooltip content={<CustomTooltip />} />
                                 <Legend verticalAlign="top" height={36} />
                                 <Bar dataKey="healthcare_index" name="Healthcare Index" radius={[0, 4, 4, 0]}>
-                                    {response?.top_performers.map((entry, index) => (
+                                    {response?.top_performers.map((_entry, index) => (
                                         <Cell key={`cell-${index}`} fill={getBarColor(index)} />
                                     ))}
                                 </Bar>

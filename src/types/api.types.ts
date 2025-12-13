@@ -62,8 +62,8 @@ export interface PredictionResponse {
 
 export interface AdvancedAnalyticsResponse {
   status: string;
-  data?: any;
+  data?: unknown;
   metric?: string;
   country?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }

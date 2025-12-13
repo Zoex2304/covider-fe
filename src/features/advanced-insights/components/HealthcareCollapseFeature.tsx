@@ -35,9 +35,9 @@ interface FeatureProps {
 
 export default function HealthcareCollapseFeature({ isVisible, onNext, onPrev, state }: FeatureProps) {
     const { country, setCountry } = state;
-    const { healthcareCollapse, availableCountries } = useAdvancedInsights();
-    const { data, isLoading } = healthcareCollapse(country);
-    const { data: countriesData } = availableCountries();
+    const { useHealthcareCollapse, useAvailableCountries } = useAdvancedInsights();
+    const { data, isLoading } = useHealthcareCollapse(country);
+    const { data: countriesData } = useAvailableCountries();
 
     const countryList = countriesData?.countries
         ? (typeof countriesData.countries[0] === 'string'

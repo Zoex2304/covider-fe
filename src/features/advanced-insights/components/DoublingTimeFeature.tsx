@@ -17,6 +17,8 @@ import { API_ENDPOINTS } from "@/services/api/endpoints";
 import { MultiSelectCountry } from "./MultiSelectCountry";
 import { CustomChartTooltip } from "./CustomChartTooltip";
 import { ChartSkeleton } from "./ChartSkeleton";
+import type { MultiCountryState } from "../types/feature-states.types";
+import type { CountryStats } from "../types";
 
 const COLORS = ["#8884d8", "#82ca9d", "#ffc658", "#ff7300", "#0088fe"];
 
@@ -24,10 +26,7 @@ interface FeatureProps {
   isVisible: boolean;
   onNext: () => void;
   onPrev: () => void;
-  state: {
-    countries: string;
-    setCountries: (v: string) => void;
-  };
+  state: MultiCountryState;
 }
 
 export default function DoublingTimeFeature({
@@ -37,17 +36,17 @@ export default function DoublingTimeFeature({
   state,
 }: FeatureProps) {
   const { countries, setCountries } = state;
-  const { doublingTimeEvolution, availableCountries } = useAdvancedInsights();
-  const { data, isLoading } = doublingTimeEvolution(countries);
-  const { data: countriesData } = availableCountries();
+  const { useDoublingTimeEvolution, useAvailableCountries } = useAdvancedInsights();
+  const { data, isLoading } = useDoublingTimeEvolution(countries);
+  const { data: countriesData } = useAvailableCountries();
 
   // Parse comma-separated string to array for MultiSelect
   const selectedCountries = useMemo(() => {
     return countries
       ? countries
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean)
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
       : [];
   }, [countries]);
 
@@ -61,7 +60,7 @@ export default function DoublingTimeFeature({
     if (typeof countriesData.countries[0] === "string") {
       return countriesData.countries as string[];
     }
-    return (countriesData.countries as any[]).map((c) => c.name);
+    return (countriesData.countries as CountryStats[]).map((c) => c.name);
   }, [countriesData]);
 
   const chartData = useMemo(() => {
@@ -70,7 +69,7 @@ export default function DoublingTimeFeature({
     const countryNames = Object.keys(data.data);
     if (countryNames.length === 0) return [];
 
-    const dateMap = new Map<string, any>();
+    const dateMap = new Map<string, Record<string, any>>();
 
     countryNames.forEach((country) => {
       data.data[country].forEach((point) => {
@@ -79,7 +78,10 @@ export default function DoublingTimeFeature({
             observationdate: point.observationdate,
           });
         }
-        dateMap.get(point.observationdate)[country] = point.doubling_time_ma;
+        const entry = dateMap.get(point.observationdate);
+        if (entry) {
+          entry[country] = point.doubling_time_ma;
+        }
       });
     });
 

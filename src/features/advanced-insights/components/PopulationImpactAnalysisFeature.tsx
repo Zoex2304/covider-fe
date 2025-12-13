@@ -17,6 +17,10 @@ import { useAdvancedInsights } from '../hooks/useAdvancedInsights';
 import InsightContainer from './InsightContainer';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { ChartSkeleton } from './ChartSkeleton';
+import type { EmptyState } from '../types/feature-states.types';
+import type { PopulationImpactAnalysisResponse } from '../types';
+
+type PopulationImpactDataPoint = PopulationImpactAnalysisResponse['data'][0];
 
 const CONTINENT_COLORS: Record<string, string> = {
     "Asia": "#f97316",     // Orange
@@ -32,12 +36,12 @@ interface FeatureProps {
     isVisible: boolean;
     onNext: () => void;
     onPrev: () => void;
-    state: {};
+    state: EmptyState;
 }
 
 export default function PopulationImpactAnalysisFeature({ isVisible, onNext, onPrev }: FeatureProps) {
-    const { populationImpactAnalysis } = useAdvancedInsights();
-    const { data: apiResponse, isLoading } = populationImpactAnalysis();
+    const { usePopulationImpactAnalysis } = useAdvancedInsights();
+    const { data: apiResponse, isLoading } = usePopulationImpactAnalysis();
     const [searchQuery, setSearchQuery] = useState('');
 
     const highlightedData = useMemo(() => {
@@ -50,7 +54,7 @@ export default function PopulationImpactAnalysisFeature({ isVisible, onNext, onP
     const groupedData = useMemo(() => {
         if (!apiResponse?.data) return {};
 
-        const groups: Record<string, any[]> = {};
+        const groups: Record<string, PopulationImpactDataPoint[]> = {};
 
         apiResponse.data.forEach(item => {
             // Safety: Log Scale X-Axis requires positive Population
@@ -154,7 +158,7 @@ export default function PopulationImpactAnalysisFeature({ isVisible, onNext, onP
                                 cursor={{ strokeDasharray: '3 3' }}
                                 content={({ active, payload }) => {
                                     if (active && payload && payload.length) {
-                                        const d = payload[0].payload;
+                                        const d = payload[0].payload as PopulationImpactDataPoint;
                                         return (
                                             <div className="bg-popover text-popover-foreground border rounded-lg shadow-lg p-3 text-sm">
                                                 <p className="font-bold mb-1">{d.country}</p>

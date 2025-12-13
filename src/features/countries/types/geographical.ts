@@ -88,7 +88,7 @@ export interface TimeSeriesData {
   daily_confirmed: number;
   daily_deaths: number;
   daily_recovered: number;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface TimeSeriesResponse {

@@ -67,7 +67,7 @@ export default function DashboardPage() {
       {/* KPI Cards Grid */}
       {kpis && (
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-          {kpis.kpis.map((kpi: any, index: number) => (
+          {kpis.kpis.map((kpi: { title: string; value: string | number; change?: number }, index: number) => (
             <KPICard key={index} kpi={kpi} />
           ))}
         </div>

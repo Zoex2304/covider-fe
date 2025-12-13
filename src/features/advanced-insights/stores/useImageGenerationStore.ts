@@ -124,8 +124,9 @@ export const useImageGenerationStore = create<ImageGenerationState>()(
                         setJobError(url, "Failed to read blob data.");
                     }
 
-                } catch (error: any) {
-                    setJobError(url, error.message || "Failed to generate image.");
+                } catch (error) {
+                    const message = error instanceof Error ? error.message : "Failed to generate image.";
+                    setJobError(url, message);
                 }
             }
         }),

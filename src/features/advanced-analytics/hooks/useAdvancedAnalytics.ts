@@ -6,7 +6,7 @@ import { apiClient } from '@/services/api/client';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 
 export function useAdvancedAnalytics() {
-  const anomalies = (metric: string = 'Confirmed') => useQuery({
+  const useAnomalies = (metric: string = 'Confirmed') => useQuery({
     queryKey: ['anomalies', metric],
     queryFn: async () => {
       const { data } = await apiClient.get(API_ENDPOINTS.ANOMALIES, {
@@ -16,7 +16,7 @@ export function useAdvancedAnalytics() {
     },
   });
 
-  const epidemicWaves = (country: string) => useQuery({
+  const useEpidemicWaves = (country: string) => useQuery({
     queryKey: ['epidemic-waves', country],
     queryFn: async () => {
       const { data } = await apiClient.get(
@@ -28,7 +28,7 @@ export function useAdvancedAnalytics() {
     enabled: !!country,
   });
 
-  const reproductionNumber = (country: string) => useQuery({
+  const useReproductionNumber = (country: string) => useQuery({
     queryKey: ['reproduction-number', country],
     queryFn: async () => {
       const { data } = await apiClient.get(
@@ -41,9 +41,9 @@ export function useAdvancedAnalytics() {
   });
 
   return {
-    anomalies,
-    epidemicWaves,
-    reproductionNumber,
+    useAnomalies,
+    useEpidemicWaves,
+    useReproductionNumber,
   };
 }
 

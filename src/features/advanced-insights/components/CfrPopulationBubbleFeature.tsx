@@ -15,10 +15,24 @@ import { useAdvancedInsights } from '../hooks/useAdvancedInsights';
 import InsightContainer from './InsightContainer';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { ChartSkeleton } from './ChartSkeleton';
+import type { EmptyState } from '../types/feature-states.types';
+import type { CFRBubbleResponse } from '../types';
+
+type BubbleDataPoint = CFRBubbleResponse['data'][0];
+
+interface CustomCfrLabelProps {
+    x?: number;
+    y?: number;
+    payload?: {
+        country: string;
+        cfr: number;
+        total_deaths: number;
+    };
+}
 
 // --- Custom Smart Label (Yellow Background for Outliers) ---
-const CustomCfrLabel = (props: any) => {
-    const { x, y, payload } = props;
+const CustomCfrLabel = (props: CustomCfrLabelProps) => {
+    const { x = 0, y = 0, payload } = props;
 
     // Safety check
     if (!payload) return null;
@@ -74,7 +88,7 @@ interface FeatureProps {
     isVisible: boolean;
     onNext: () => void;
     onPrev: () => void;
-    state: {};
+    state: EmptyState;
 }
 
 export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }: FeatureProps) {
@@ -92,7 +106,7 @@ export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }
     const groupedData = useMemo(() => {
         if (!data?.data) return {};
 
-        const groups: Record<string, any[]> = {
+        const groups: Record<string, BubbleDataPoint[]> = {
             "Americas": [],
             "Europe": [],
             "Asia": [],
@@ -112,7 +126,7 @@ export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }
             // Let's rely on item.region if available, else 'Other'.
             const region = item.region || 'Other';
 
-            if (groups[region]) {
+            if (Object.prototype.hasOwnProperty.call(groups, region)) {
                 groups[region].push(item);
             } else {
                 // Determine region bucket dynamically if strictly needed, 
@@ -211,7 +225,7 @@ export default function CfrPopulationBubbleFeature({ isVisible, onNext, onPrev }
                                 cursor={{ strokeDasharray: '3 3' }}
                                 content={({ active, payload }) => {
                                     if (active && payload && payload.length) {
-                                        const d = payload[0].payload;
+                                        const d = payload[0].payload as BubbleDataPoint;
                                         return (
                                             <div className="bg-popover text-popover-foreground border rounded-lg shadow-lg p-3 text-sm">
                                                 <p className="font-bold mb-1">{d.country}</p>

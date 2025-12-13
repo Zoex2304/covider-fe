@@ -8,8 +8,9 @@ import {
     Tooltip,
     Legend,
     ResponsiveContainer,
-    Cell
+    Cell,
 } from 'recharts';
+import type { TooltipProps } from 'recharts';
 import { useAdvancedInsights } from '../hooks/useAdvancedInsights';
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -17,10 +18,11 @@ import InsightContainer from './InsightContainer';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { ChartSkeleton } from './ChartSkeleton';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import type { TopNState } from '../types/feature-states.types';
 
 // Tooltip component
-const CustomTooltip = ({ active, payload, label }: any) => {
+const CustomTooltip = ({ active, payload, label }: TooltipProps<number, string>) => {
     if (active && payload && payload.length) {
         const data = payload[0].payload;
         return (
@@ -49,16 +51,13 @@ interface FeatureProps {
     isVisible: boolean;
     onNext: () => void;
     onPrev: () => void;
-    state: {
-        topN: number;
-        setTopN: (v: number) => void;
-    };
+    state: TopNState;
 }
 
 export default function RecoverySpeedRankingFeature({ isVisible, onNext, onPrev, state }: FeatureProps) {
     const { topN, setTopN } = state;
-    const { recoverySpeedRanking } = useAdvancedInsights();
-    const { data: response, isLoading } = recoverySpeedRanking(topN);
+    const { useRecoverySpeedRanking } = useAdvancedInsights();
+    const { data: response, isLoading } = useRecoverySpeedRanking(topN);
     const [viewMode, setViewMode] = useState<'fastest' | 'slowest'>('fastest');
 
     // Dynamic height calculation
@@ -163,7 +162,7 @@ export default function RecoverySpeedRankingFeature({ isVisible, onNext, onPrev,
                                     name={viewMode === 'fastest' ? "Fastest Recovery Time (Days)" : "Slowest Recovery Time (Days)"}
                                     radius={[0, 4, 4, 0]}
                                 >
-                                    {currentData?.map((entry, index) => (
+                                    {currentData?.map((_entry, index) => (
                                         <Cell
                                             key={`cell-${index}`}
                                             fill={viewMode === 'fastest' ? `hsl(${140 + (index * 5)}, 70%, 50%)` : `hsl(${10 + (index * 5)}, 80%, 60%)`}

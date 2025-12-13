@@ -3,7 +3,7 @@
 // React hooks for report operations
 // ============================================================================
 
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, useCallback, useMemo } from 'react';
 import { reportService } from '../services/reportService';
 import type {
@@ -12,7 +12,6 @@ import type {
   DynamicReport,
   ReportParams,
   ReportEndpointData,
-  ValidationResult,
 } from '../types';
 import { isDynamicReport } from '../types';
 
@@ -151,57 +150,34 @@ export function useReportManager() {
 // ===== Dynamic Report Params Hook =====
 export function useDynamicReportParams(report: DynamicReport | null) {
   const [params, setParams] = useState<ReportParams>({});
-  const [validationErrors, setValidationErrors] = useState<readonly string[]>(
-    []
-  );
+
+  const validationResult = useMemo(() => {
+    if (!report) return { isValid: false, errors: [] };
+    return reportService.validateDynamicParams(report, params);
+  }, [report, params]);
 
   const initializeParams = useCallback(() => {
     if (report) {
       const defaultParams = reportService.getDefaultParams(report);
       setParams(defaultParams);
-      validateCurrentParams(report, defaultParams);
     }
   }, [report]);
 
-  const validateCurrentParams = useCallback(
-    (report: DynamicReport, paramsToValidate: ReportParams) => {
-      const validation = reportService.validateDynamicParams(
-        report,
-        paramsToValidate
-      );
-      setValidationErrors(validation.errors);
-      return validation;
+  const updateParam = useCallback(
+    (key: string, value: string) => {
+      setParams(prev => ({ ...prev, [key]: value }));
     },
     []
   );
 
-  const updateParam = useCallback(
-    (key: string, value: string) => {
-      const newParams = { ...params, [key]: value };
-      setParams(newParams);
-
-      if (report) {
-        validateCurrentParams(report, newParams);
-      }
-    },
-    [params, report, validateCurrentParams]
-  );
-
-  const isValid = useMemo(() => {
-    if (!report) return false;
-    const validation = validateCurrentParams(report, params);
-    return validation.isValid;
-  }, [report, params, validateCurrentParams]);
-
   const resetParams = useCallback(() => {
     setParams({});
-    setValidationErrors([]);
   }, []);
 
   return {
     params,
-    validationErrors,
-    isValid,
+    validationErrors: validationResult.errors,
+    isValid: validationResult.isValid,
     initializeParams,
     updateParam,
     resetParams,

@@ -21,7 +21,7 @@ export function useAdvancedInsights() {
     // Helper config to disable timeouts for heavy computation endpoints
     const noTimeoutConfig = { timeout: 0 };
 
-    const healthcareCollapse = (country: string) => useQuery({
+    const useHealthcareCollapse = (country: string) => useQuery({
         queryKey: ['healthcare-collapse', country],
         queryFn: async () => {
             const { data } = await apiClient.get<HealthcareCollapseResponse>(API_ENDPOINTS.HEALTHCARE_COLLAPSE, {
@@ -33,7 +33,7 @@ export function useAdvancedInsights() {
         enabled: !!country,
     });
 
-    const doublingTimeEvolution = (countries: string) => useQuery({
+    const useDoublingTimeEvolution = (countries: string) => useQuery({
         queryKey: ['doubling-time-evolution', countries],
         queryFn: async () => {
             const { data } = await apiClient.get<DoublingTimeResponse>(API_ENDPOINTS.DOUBLING_TIME_EVOLUTION, {
@@ -45,7 +45,7 @@ export function useAdvancedInsights() {
         enabled: !!countries,
     });
 
-    const mortalityBurden2025 = (top_n: number = 25) => useQuery({
+    const useMortalityBurden2025 = (top_n: number = 25) => useQuery({
         queryKey: ['mortality-burden-2025', top_n],
         queryFn: async () => {
             const { data } = await apiClient.get<MortalityBurdenResponse>(API_ENDPOINTS.MORTALITY_BURDEN_2025, {
@@ -56,7 +56,7 @@ export function useAdvancedInsights() {
         },
     });
 
-    const wavePeriodicity = (country: string) => useQuery({
+    const useWavePeriodicity = (country: string) => useQuery({
         queryKey: ['wave-periodicity', country],
         queryFn: async () => {
             const { data } = await apiClient.get<WavePeriodicityResponse>(API_ENDPOINTS.WAVE_PERIODICITY, {
@@ -68,7 +68,7 @@ export function useAdvancedInsights() {
         enabled: !!country,
     });
 
-    const resilienceQuadrant = () => useQuery({
+    const useResilienceQuadrant = () => useQuery({
         queryKey: ['resilience-quadrant'],
         queryFn: async () => {
             const { data } = await apiClient.get<ResilienceQuadrantResponse>(API_ENDPOINTS.RESILIENCE_QUADRANT, {
@@ -79,7 +79,7 @@ export function useAdvancedInsights() {
         },
     });
 
-    const infectionPenetration = (top_n: number = 30) => useQuery({
+    const useInfectionPenetration = (top_n: number = 30) => useQuery({
         queryKey: ['infection-penetration', top_n],
         queryFn: async () => {
             const { data } = await apiClient.get<InfectionPenetrationResponse>(API_ENDPOINTS.INFECTION_PENETRATION, {
@@ -90,7 +90,7 @@ export function useAdvancedInsights() {
         },
     });
 
-    const normalizedWaves = (countries: string) => useQuery({
+    const useNormalizedWaves = (countries: string) => useQuery({
         queryKey: ['normalized-waves', countries],
         queryFn: async () => {
             const { data } = await apiClient.get<NormalizedWavesResponse>(API_ENDPOINTS.NORMALIZED_WAVES, {
@@ -102,7 +102,7 @@ export function useAdvancedInsights() {
         enabled: !!countries,
     });
 
-    const cfrPopulationBubble = () => useQuery({
+    const useCfrPopulationBubble = () => useQuery({
         queryKey: ['cfr-population-bubble'],
         queryFn: async () => {
             const { data } = await apiClient.get<CFRBubbleResponse>(API_ENDPOINTS.CFR_POPULATION_BUBBLE, {
@@ -113,7 +113,7 @@ export function useAdvancedInsights() {
         },
     });
 
-    const availableCountries = (includeStats: boolean = false) => useQuery({
+    const useAvailableCountries = (includeStats: boolean = false) => useQuery({
         queryKey: ['available-countries', includeStats],
         queryFn: async () => {
             const { data } = await apiClient.get<AvailableCountriesResponse>(API_ENDPOINTS.AVAILABLE_COUNTRIES, {
@@ -125,7 +125,7 @@ export function useAdvancedInsights() {
         },
     });
 
-    const healthcareSystemPerformance = (top_n: number = 10) => useQuery({
+    const useHealthcareSystemPerformance = (top_n: number = 10) => useQuery({
         queryKey: ['healthcare-system-performance', top_n],
         queryFn: async () => {
             const { data } = await apiClient.get<HealthcareSystemPerformanceResponse>(API_ENDPOINTS.HEALTHCARE_SYSTEM_PERFORMANCE, {
@@ -136,7 +136,7 @@ export function useAdvancedInsights() {
         },
     });
 
-    const recoverySpeedRanking = (top_n: number = 10) => useQuery({
+    const useRecoverySpeedRanking = (top_n: number = 10) => useQuery({
         queryKey: ['recovery-speed-ranking', top_n],
         queryFn: async () => {
             const { data } = await apiClient.get<RecoverySpeedRankingResponse>(API_ENDPOINTS.RECOVERY_SPEED_RANKING, {
@@ -147,7 +147,7 @@ export function useAdvancedInsights() {
         },
     });
 
-    const recoveryVsHealthcare = (top_n: number = 15) => useQuery({
+    const useRecoveryVsHealthcare = (top_n: number = 15) => useQuery({
         queryKey: ['recovery-vs-healthcare', top_n],
         queryFn: async () => {
             const { data } = await apiClient.get<RecoveryVsHealthcareResponse>(API_ENDPOINTS.RECOVERY_VS_HEALTHCARE, {
@@ -158,7 +158,7 @@ export function useAdvancedInsights() {
         },
     });
 
-    const populationImpactAnalysis = () => useQuery({
+    const usePopulationImpactAnalysis = () => useQuery({
         queryKey: ['population-impact-analysis'],
         queryFn: async () => {
             const { data } = await apiClient.get<PopulationImpactAnalysisResponse>(API_ENDPOINTS.POPULATION_IMPACT_ANALYSIS, {
@@ -170,18 +170,18 @@ export function useAdvancedInsights() {
     });
 
     return {
-        healthcareCollapse,
-        doublingTimeEvolution,
-        mortalityBurden2025,
-        wavePeriodicity,
-        resilienceQuadrant,
-        infectionPenetration,
-        normalizedWaves,
-        cfrPopulationBubble,
-        availableCountries,
-        healthcareSystemPerformance,
-        recoverySpeedRanking,
-        recoveryVsHealthcare,
-        populationImpactAnalysis,
+        useHealthcareCollapse,
+        useDoublingTimeEvolution,
+        useMortalityBurden2025,
+        useWavePeriodicity,
+        useResilienceQuadrant,
+        useInfectionPenetration,
+        useNormalizedWaves,
+        useCfrPopulationBubble,
+        useAvailableCountries,
+        useHealthcareSystemPerformance,
+        useRecoverySpeedRanking,
+        useRecoveryVsHealthcare,
+        usePopulationImpactAnalysis,
     };
 }

@@ -22,27 +22,26 @@ import InsightContainer from './InsightContainer';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { CustomChartTooltip } from './CustomChartTooltip';
 import { ChartSkeleton } from './ChartSkeleton';
+import type { SingleCountryState } from '../types/feature-states.types';
+import type { CountryStats } from '../types';
 
 interface FeatureProps {
     isVisible: boolean;
     onNext: () => void;
     onPrev: () => void;
-    state: {
-        country: string;
-        setCountry: (v: string) => void;
-    };
+    state: SingleCountryState;
 }
 
 export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, state }: FeatureProps) {
     const { country, setCountry } = state;
-    const { wavePeriodicity, availableCountries } = useAdvancedInsights();
-    const { data: response, isLoading } = wavePeriodicity(country);
-    const { data: countriesData } = availableCountries();
+    const { useWavePeriodicity, useAvailableCountries } = useAdvancedInsights();
+    const { data: response, isLoading } = useWavePeriodicity(country);
+    const { data: countriesData } = useAvailableCountries();
 
     const countryList = countriesData?.countries
         ? (typeof countriesData.countries[0] === 'string'
             ? countriesData.countries as string[]
-            : (countriesData.countries as any[]).map(c => c.name))
+            : (countriesData.countries as CountryStats[]).map(c => c.name))
         : ['Indonesia', 'Japan', 'South Korea', 'USA', 'UK'];
 
     if (!isVisible) return null;
@@ -84,7 +83,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
     const waveInfo = response?.waves_info || [];
 
     // Helper to generate reference areas for waves
-    const waveRegions = waveInfo.map((wave, index) => {
+    const waveRegions = waveInfo.map((wave, _index) => {
         // Find start and end date from daily_data matching this wave_number
         // Optimally, backend would send start/end, but we can compute or estimate.
         // Or simpler: Plot the colored line segments?
@@ -117,13 +116,12 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
                         <div className="flex-none w-full relative border rounded-lg p-2">
                             <h4 className="font-semibold text-sm mb-2 text-center text-muted-foreground">Wave Detection Timeline</h4>
                             <ResponsiveContainer width="100%" height={350}>
-                                <ComposedChart margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
+                                <ComposedChart data={dailyData} margin={{ top: 20, right: 30, left: 20, bottom: 20 }}>
                                     <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
                                     <XAxis
                                         dataKey="date"
                                         type="category"
                                         allowDuplicatedCategory={false}
-                                        data={dailyData}
                                         tickFormatter={(value) => new Date(value).toLocaleDateString()}
                                         angle={-45}
                                         textAnchor="end"
@@ -209,7 +207,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
                                         shape="triangle"
                                         legendType="triangle"
                                     >
-                                        {waveInfo.filter(w => w.trough_date).map((entry, index) => (
+                                        {waveInfo.filter(w => w.trough_date).map((_entry, index) => (
                                             <Cell key={`trough-${index}`} className="transform rotate-180 origin-center" />
                                         ))}
                                     </Scatter>
@@ -232,7 +230,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
                                             <LabelList
                                                 dataKey="duration_days"
                                                 position="top"
-                                                formatter={(val: any) => `${val}d`}
+                                                formatter={(val: number) => `${val}d`}
                                                 style={{ fill: 'hsl(var(--foreground))', fontSize: 12, fontWeight: 'bold' }}
                                             />
                                         </Bar>
@@ -254,7 +252,7 @@ export default function WavePeriodicityFeature({ isVisible, onNext, onPrev, stat
                                             <LabelList
                                                 dataKey="inter_wave_gap"
                                                 position="top"
-                                                formatter={(val: any) => val ? `${val}d` : ''}
+                                                formatter={(val: number | null) => val ? `${val}d` : ''}
                                                 style={{ fill: 'hsl(var(--foreground))', fontSize: 12, fontWeight: 'bold' }}
                                             />
                                         </Bar>

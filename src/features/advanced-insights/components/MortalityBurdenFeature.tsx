@@ -44,8 +44,8 @@ interface FeatureProps {
 
 export default function MortalityBurdenFeature({ isVisible, onNext, onPrev, state }: FeatureProps) {
     const { topN, setTopN } = state;
-    const { mortalityBurden2025 } = useAdvancedInsights();
-    const { data, isLoading } = mortalityBurden2025(topN);
+    const { useMortalityBurden2025 } = useAdvancedInsights();
+    const { data, isLoading } = useMortalityBurden2025(topN);
 
     // Dynamic height calculation: Base 700px or 50px per item
     const chartHeight = Math.max(700, topN * 50);
