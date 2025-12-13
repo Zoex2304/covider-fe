@@ -10,7 +10,10 @@ import type {
     InfectionPenetrationResponse,
     NormalizedWavesResponse,
     CFRBubbleResponse,
-    AvailableCountriesResponse
+    AvailableCountriesResponse,
+    HealthcareSystemPerformanceResponse,
+    RecoverySpeedRankingResponse,
+    RecoveryVsHealthcareResponse
 } from '../types';
 
 export function useAdvancedInsights() {
@@ -121,6 +124,39 @@ export function useAdvancedInsights() {
         },
     });
 
+    const healthcareSystemPerformance = (top_n: number = 10) => useQuery({
+        queryKey: ['healthcare-system-performance', top_n],
+        queryFn: async () => {
+            const { data } = await apiClient.get<HealthcareSystemPerformanceResponse>(API_ENDPOINTS.HEALTHCARE_SYSTEM_PERFORMANCE, {
+                params: { top_n, format: 'json' },
+                ...noTimeoutConfig
+            });
+            return data;
+        },
+    });
+
+    const recoverySpeedRanking = (top_n: number = 10) => useQuery({
+        queryKey: ['recovery-speed-ranking', top_n],
+        queryFn: async () => {
+            const { data } = await apiClient.get<RecoverySpeedRankingResponse>(API_ENDPOINTS.RECOVERY_SPEED_RANKING, {
+                params: { top_n, format: 'json' },
+                ...noTimeoutConfig
+            });
+            return data;
+        },
+    });
+
+    const recoveryVsHealthcare = (top_n: number = 15) => useQuery({
+        queryKey: ['recovery-vs-healthcare', top_n],
+        queryFn: async () => {
+            const { data } = await apiClient.get<RecoveryVsHealthcareResponse>(API_ENDPOINTS.RECOVERY_VS_HEALTHCARE, {
+                params: { top_n, format: 'json' },
+                ...noTimeoutConfig
+            });
+            return data;
+        },
+    });
+
     return {
         healthcareCollapse,
         doublingTimeEvolution,
@@ -131,5 +167,8 @@ export function useAdvancedInsights() {
         normalizedWaves,
         cfrPopulationBubble,
         availableCountries,
+        healthcareSystemPerformance,
+        recoverySpeedRanking,
+        recoveryVsHealthcare,
     };
 }

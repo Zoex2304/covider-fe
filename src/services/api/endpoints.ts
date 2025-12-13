@@ -81,5 +81,8 @@ export const API_ENDPOINTS = {
   INFECTION_PENETRATION: '/api/v1/advanced-insights/infection-penetration',
   NORMALIZED_WAVES: '/api/v1/advanced-insights/normalized-waves',
   CFR_POPULATION_BUBBLE: '/api/v1/advanced-insights/cfr-population-bubble',
+  RECOVERY_VS_HEALTHCARE: '/api/v1/advanced-insights/recovery-vs-healthcare',
+  RECOVERY_SPEED_RANKING: '/api/v1/advanced-insights/recovery-speed-ranking',
+  HEALTHCARE_SYSTEM_PERFORMANCE: '/api/v1/advanced-insights/healthcare-system-performance',
   AVAILABLE_COUNTRIES: '/api/v1/advanced-insights/available-countries',
 } as const;

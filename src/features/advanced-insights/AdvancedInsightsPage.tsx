@@ -8,6 +8,9 @@ import NormalizedWavesFeature from "./components/NormalizedWavesFeature";
 import MortalityBurdenFeature from "./components/MortalityBurdenFeature";
 import InfectionPenetrationFeature from "./components/InfectionPenetrationFeature";
 import CfrPopulationBubbleFeature from "./components/CfrPopulationBubbleFeature";
+import HealthcareSystemPerformanceFeature from "./components/HealthcareSystemPerformanceFeature";
+import RecoverySpeedRankingFeature from "./components/RecoverySpeedRankingFeature";
+import RecoveryVsHealthcareFeature from "./components/RecoveryVsHealthcareFeature";
 
 /**
  * AdvancedInsightsPage
@@ -25,6 +28,9 @@ export default function AdvancedInsightsPage() {
     const [nwCountries, setNwCountries] = useState('USA,India,Brazil,France,Russia');
     const [mbTopN, setMbTopN] = useState(25);
     const [ipTopN, setIpTopN] = useState(30);
+    const [hspTopN, setHspTopN] = useState(10);
+    const [rsTopN, setRsTopN] = useState(10);
+    const [rvhTopN, setRvhTopN] = useState(20);
 
     const steps = [
         { id: 'healthcare-collapse', Component: HealthcareCollapseFeature, state: { country: hcCountry, setCountry: setHcCountry } },
@@ -34,6 +40,9 @@ export default function AdvancedInsightsPage() {
         { id: 'normalized-waves', Component: NormalizedWavesFeature, state: { countries: nwCountries, setCountries: setNwCountries } },
         { id: 'mortality-burden', Component: MortalityBurdenFeature, state: { topN: mbTopN, setTopN: setMbTopN } },
         { id: 'infection-penetration', Component: InfectionPenetrationFeature, state: { topN: ipTopN, setTopN: setIpTopN } },
+        { id: 'healthcare-performance', Component: HealthcareSystemPerformanceFeature, state: { topN: hspTopN, setTopN: setHspTopN } },
+        { id: 'recovery-speed', Component: RecoverySpeedRankingFeature, state: { topN: rsTopN, setTopN: setRsTopN } },
+        { id: 'recovery-vs-healthcare', Component: RecoveryVsHealthcareFeature, state: { topN: rvhTopN, setTopN: setRvhTopN } },
         { id: 'cfr-bubble', Component: CfrPopulationBubbleFeature, state: {} },
     ];
 

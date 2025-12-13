@@ -144,3 +144,125 @@ export interface CountryStats {
     total_deaths: number;
     population_2024: number;
 }
+
+export interface HealthcareSystemPerformanceResponse {
+    status: string;
+    methodology: {
+        description: string;
+        components: {
+            metric: string;
+            weight: string;
+            rationale: string;
+        }[];
+        fairness_measures: string[];
+    };
+    total_countries_analyzed: number;
+    top_performers: {
+        country: string;
+        avg_cfr: number;
+        cfr_stability: number;
+        recovery_rate_pct: number;
+        cases_per_million: number;
+        population_2024: number;
+        total_cases: number;
+        total_deaths: number;
+        healthcare_index: number;
+        performance_tier: string;
+    }[];
+    poor_performers: {
+        country: string;
+        avg_cfr: number;
+        cfr_stability: number;
+        recovery_rate_pct: number;
+        cases_per_million: number;
+        population_2024: number;
+        total_cases: number;
+        total_deaths: number;
+        healthcare_index: number;
+        performance_tier: string;
+    }[];
+    tier_distribution: {
+        [key: string]: number;
+    };
+    global_statistics: {
+        median_healthcare_index: number;
+        avg_cfr: number;
+        avg_recovery_rate: number;
+        best_cfr: number;
+        worst_cfr: number;
+    };
+}
+
+export interface RecoverySpeedRankingResponse {
+    fastest_countries: {
+        country: string;
+        avg_peak_to_trough_days: number;
+        avg_recovery_rate_pct: number;
+        waves_analyzed: number;
+        population_2024: number;
+        recovery_speed_score: number;
+    }[];
+    slowest_countries: {
+        country: string;
+        avg_peak_to_trough_days: number;
+        avg_recovery_rate_pct: number;
+        waves_analyzed: number;
+        population_2024: number;
+        recovery_speed_score: number;
+    }[];
+    statistics: {
+        fastest_avg_time: number;
+        slowest_avg_time: number;
+        fastest_avg_rate: number;
+        slowest_avg_rate: number;
+        global_median_time: number;
+        global_median_rate: number;
+    };
+    methodology: {
+        description: string;
+        metrics: string[];
+        fairness_measures: string[];
+    };
+}
+
+export interface RecoveryVsHealthcareResponse {
+    status: string;
+    analysis_type: string;
+    total_countries: number;
+    thresholds: {
+        recovery_speed_median: number;
+        healthcare_index_median: number;
+    };
+    elite_performers: {
+        description: string;
+        count: number;
+        countries: RecoveryVsHealthcareCountry[];
+    };
+    fast_but_weak_healthcare: {
+        description: string;
+        count: number;
+        countries: RecoveryVsHealthcareCountry[];
+    };
+    slow_but_strong_healthcare: {
+        description: string;
+        count: number;
+        countries: RecoveryVsHealthcareCountry[];
+    };
+    needs_improvement: {
+        description: string;
+        count: number;
+        countries: RecoveryVsHealthcareCountry[];
+    };
+}
+
+export interface RecoveryVsHealthcareCountry {
+    country: string;
+    recovery_speed_score: number;
+    avg_peak_to_trough_days: number;
+    healthcare_index: number;
+    avg_cfr: number;
+    recovery_rate_pct: number;
+}
+
+
+
