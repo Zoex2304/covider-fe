@@ -59,9 +59,8 @@ interface SidebarProps {
 
 export default function Sidebar({ className }: SidebarProps) {
   return (
-    <div className={cn("w-64 border-r bg-card flex flex-col", className)}>
-      {/* Logo Section - matching Navbar structure exactly */}
-      <div className="border-b bg-card">
+    <div className={cn("w-64 border-r border-border/40 bg-background/30 backdrop-blur-xl flex flex-col", className)}>
+      <div className="border-b border-border/40 bg-background/20 backdrop-blur-md">
         <div className="h-16 px-6 flex items-center">
           <div className="flex items-center space-x-2">
             <Activity className="h-6 w-6 text-primary" />

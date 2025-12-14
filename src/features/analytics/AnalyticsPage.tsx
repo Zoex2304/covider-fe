@@ -8,16 +8,25 @@ import TimeSeriesChart from "./components/TimeSeriesChart";
 import GeographicalChart from "./components/GeographicalChart";
 import PredictionChart from "./components/PredictionChart";
 import ComparisonChart from "./components/ComparisonChart";
+import { Button } from "@/components/ui/button";
+import { RefreshCw } from "lucide-react";
+import { useRefreshAllQueries } from "@/hooks/useRefreshQuery";
 
 export default function AnalyticsPage() {
   const [activeChart, setActiveChart] = useState("timeseries");
+  const { refreshAll } = useRefreshAllQueries();
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Analytics"
         description="Visualize COVID-19 trends with interactive charts"
-      />
+      >
+        <Button onClick={refreshAll} variant="outline" size="sm" className="gap-2">
+          <RefreshCw className="h-4 w-4" />
+          Refresh Data
+        </Button>
+      </PageHeader>
 
       <Tabs value={activeChart} onValueChange={setActiveChart}>
         <TabsList className="grid w-full grid-cols-4">

@@ -86,4 +86,6 @@ export const API_ENDPOINTS = {
   HEALTHCARE_SYSTEM_PERFORMANCE: '/api/v1/advanced-insights/healthcare-system-performance',
   AVAILABLE_COUNTRIES: '/api/v1/advanced-insights/available-countries',
   POPULATION_IMPACT_ANALYSIS: '/api/v1/advanced-insights/population-impact-analysis',
+  ADVANCED_INSIGHTS_COUNTRIES_LIST: '/api/v1/advanced-insights/countries-list',
+  SIMILAR_POPULATION_COUNTRIES: '/api/v1/advanced-insights/similar-population-countries',
 } as const;

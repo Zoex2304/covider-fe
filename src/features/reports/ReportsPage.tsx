@@ -1,18 +1,18 @@
 // ============================================================================
 // FILE: src/features/reports/ReportsPage.tsx
 // ============================================================================
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 import PageHeader from '@/components/layout/PageHeader';
-import LoadingOverlay from '@/components/feedback/LoadingOverlay';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Image, Download, Settings, Loader2 } from 'lucide-react';
 import ImageModal from './components/ImageModal';
 import DynamicReportModal from './components/DynamicReportModal';
-import { useReports, useReportManager } from './hooks/useReports';
+import { useReports } from './hooks/useReports';
 import { reportService } from './services/reportService';
 import type { StaticReport, DynamicReport, ReportParams } from './types';
+import { useImageGenerationStore } from '@/features/advanced-insights/stores/useImageGenerationStore';
 
 export default function ReportsPage() {
   const [dynamicModalOpen, setDynamicModalOpen] = useState(false);
@@ -20,18 +20,33 @@ export default function ReportsPage() {
   const [downloadingReportId, setDownloadingReportId] = useState<string | null>(null);
 
   const { staticReports, dynamicReports } = useReports();
-  const { selectedImage, modalOpen, viewReport, closeModal, isViewing } = useReportManager();
+
+  // Local state for image viewing (replacing blocking useReportManager)
+  const [localModalOpen, setLocalModalOpen] = useState(false);
+  const [localSelectedImage, setLocalSelectedImage] = useState<string>('');
+
+  // Store for background generation
+  const { generateImage, jobs } = useImageGenerationStore();
 
   const handleViewStaticReport = async (report: StaticReport) => {
+    // Get the endpoint URL
     try {
       const endpointData = reportService.prepareStaticEndpoint(report);
-      const result = await viewReport(endpointData, report);
+      const url = endpointData.url;
 
-      if (!result.success) {
-        toast.error(`Failed to load report: ${result.error}`);
+      // Check cache first
+      if (jobs[url]?.imageData && jobs[url].status === 'ready') {
+        setLocalSelectedImage(jobs[url].imageData!);
+        setLocalModalOpen(true);
+        return;
       }
+
+      toast.info("Report generation started", { description: "You will be notified when it is ready." });
+
+      // Trigger background job
+      generateImage(url, false, { type: 'report', title: report.title, sourcePage: '/reports' });
     } catch {
-      toast.error('An error occurred while viewing the report');
+      toast.error("Failed to prepare report request.");
     }
   };
 
@@ -71,10 +86,36 @@ export default function ReportsPage() {
       const endpointData = reportService.prepareDynamicEndpoint(report, params);
 
       if (action === 'view') {
-        const result = await viewReport(endpointData, report);
-        if (!result.success) {
-          toast.error(`Failed to load report: ${result.error}`);
+        // Construct clean URL depending on params
+        let cleanUrl = endpointData.url;
+        if (endpointData.params && Object.keys(endpointData.params).length > 0) {
+          // Check if params are already in URL (path params)
+          // If they are query params, append them.
+          // Simplified check: assume reportService returns base URL + params separately if not path params.
+          // But generateImage expects a full URL if it's GET.
+          // We can reconstruct query string.
+          const searchParams = new URLSearchParams();
+          Object.entries(endpointData.params).forEach(([key, val]) => {
+            if (val) searchParams.append(key, String(val));
+          });
+          const qs = searchParams.toString();
+          if (qs && !cleanUrl.includes('?')) {
+            cleanUrl += `?${qs}`;
+          } else if (qs) {
+            cleanUrl += `&${qs}`;
+          }
         }
+
+        if (jobs[cleanUrl]?.imageData && jobs[cleanUrl].status === 'ready') {
+          setDynamicModalOpen(false);
+          setLocalSelectedImage(jobs[cleanUrl].imageData!);
+          setLocalModalOpen(true);
+          return;
+        }
+
+        setDynamicModalOpen(false);
+        toast.info("Report generation started", { description: "You will be notified when it is ready." });
+        generateImage(cleanUrl, false, { type: 'report', title: report.title, sourcePage: '/reports' });
       } else {
         const result = await reportService.downloadReport(endpointData);
         if (result.success) {
@@ -83,8 +124,6 @@ export default function ReportsPage() {
           toast.error(`Download failed: ${result.error}`);
         }
       }
-
-      setDynamicModalOpen(false);
     } catch {
       toast.error(`Failed to ${action} report`);
     } finally {
@@ -93,6 +132,37 @@ export default function ReportsPage() {
       }
     }
   };
+
+  // Listen for OPEN_REPORT_MODAL events
+  useEffect(() => {
+    const handleOpenReport = (event: Event) => {
+      const customEvent = event as CustomEvent;
+      const { url } = customEvent.detail || {};
+      if (url && jobs[url]?.imageData) {
+        setLocalSelectedImage(jobs[url].imageData!);
+        setLocalModalOpen(true);
+      }
+    };
+
+    window.addEventListener('OPEN_REPORT_MODAL', handleOpenReport);
+    return () => window.removeEventListener('OPEN_REPORT_MODAL', handleOpenReport);
+  }, [jobs]);
+
+  // Handle pending modal events after navigation
+  useEffect(() => {
+    const pendingEvent = sessionStorage.getItem('pendingModalEvent');
+    if (pendingEvent) {
+      try {
+        const { eventType, detail } = JSON.parse(pendingEvent);
+        sessionStorage.removeItem('pendingModalEvent');
+        setTimeout(() => {
+          window.dispatchEvent(new CustomEvent(eventType, detail ? { detail } : undefined));
+        }, 100);
+      } catch (e) {
+        console.error('Failed to parse pending modal event', e);
+      }
+    }
+  }, []);
 
   return (
     <>
@@ -107,10 +177,15 @@ export default function ReportsPage() {
           <h2 className="text-2xl font-semibold">Static Reports</h2>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {staticReports.map((report) => {
+              const endpointData = reportService.prepareStaticEndpoint(report);
+              const url = endpointData.url;
+              const jobStatus = jobs[url]?.status;
+              const isProcessing = jobStatus === 'processing';
               const isDownloading = downloadingReportId === report.id;
+              const isDisabled = isDownloading || isProcessing;
 
               return (
-                <Card key={report.id}>
+                <Card key={report.id} className="bg-card/30 backdrop-blur-md border-border/40">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Image className="h-5 w-5" />
@@ -124,9 +199,16 @@ export default function ReportsPage() {
                       <Button
                         className="flex-1"
                         onClick={() => handleViewStaticReport(report)}
-                        disabled={isDownloading}
+                        disabled={isDisabled}
                       >
-                        View Image
+                        {isProcessing ? (
+                          <>
+                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            Processing...
+                          </>
+                        ) : (
+                          'View Image'
+                        )}
                       </Button>
 
                       <Button
@@ -157,7 +239,7 @@ export default function ReportsPage() {
               const isDownloading = downloadingReportId === report.id;
 
               return (
-                <Card key={report.id}>
+                <Card key={report.id} className="bg-card/30 backdrop-blur-md border-border/40">
                   <CardHeader>
                     <CardTitle className="flex items-center gap-2">
                       <Settings className="h-5 w-5" />
@@ -193,18 +275,11 @@ export default function ReportsPage() {
         </section>
       </div>
 
-      {/* Loading Overlay - Shows when viewing report */}
-      <LoadingOverlay
-        isLoading={isViewing}
-        text="Loading report image..."
-        size="lg"
-      />
-
       {/* Modals */}
       <ImageModal
-        open={modalOpen}
-        onOpenChange={closeModal}
-        imageUrl={selectedImage || ''}
+        open={localModalOpen}
+        onOpenChange={setLocalModalOpen}
+        imageUrl={localSelectedImage}
       />
 
       <DynamicReportModal

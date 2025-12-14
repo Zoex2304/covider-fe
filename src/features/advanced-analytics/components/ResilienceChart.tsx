@@ -57,12 +57,12 @@ export default function ResilienceChart() {
           data={data.top_countries}
           bars={[
             {
-              dataKey: "ResilienceIndex",
+              dataKey: "resilienceindex",
               name: "Resilience Score",
               color: THEME_COLORS.metrics.recovered,
             },
           ]}
-          yAxisKey="Country/Region"
+          yAxisKey="country"
           layout="vertical"
           height={topN * 25 + 100}
         />

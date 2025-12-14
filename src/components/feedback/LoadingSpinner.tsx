@@ -1,7 +1,7 @@
 // ============================================================================
 // FILE: src/components/feedback/LoadingSpinner.tsx
 // ============================================================================
-import { Loader2 } from "lucide-react";
+import MusicBarLoader from "./MusicBarLoader";
 import { cn } from "@/utils/cn";
 
 interface LoadingSpinnerProps {
@@ -15,12 +15,6 @@ export default function LoadingSpinner({
   className,
   text,
 }: LoadingSpinnerProps) {
-  const sizeClasses = {
-    sm: "h-4 w-4",
-    md: "h-8 w-8",
-    lg: "h-12 w-12",
-  };
-
   return (
     <div
       className={cn(
@@ -28,8 +22,7 @@ export default function LoadingSpinner({
         className
       )}
     >
-      <Loader2 className={cn("animate-spin text-primary", sizeClasses[size])} />
-      {text && <p className="text-sm text-muted-foreground">{text}</p>}
+      <MusicBarLoader text={text} />
     </div>
   );
 }

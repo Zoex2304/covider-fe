@@ -69,7 +69,7 @@ export default function ClusteringChart() {
       {data && (
         <div className="grid gap-4">
           {data.clusters.map((cluster: ClusterItem) => (
-            <Card key={cluster.cluster_id}>
+            <Card key={cluster.cluster_id} className="bg-card/30 backdrop-blur-md border-border/40">
               <CardContent className="pt-6">
                 <div className="space-y-3">
                   {/* Header */}

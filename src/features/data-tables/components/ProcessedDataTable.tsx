@@ -617,7 +617,7 @@ export default function ProcessedDataTable() {
   }
 
   return (
-    <Card>
+    <Card className="h-full flex flex-col bg-card/30 backdrop-blur-md border-border/40">
       <CardHeader>
         <div className="flex items-center justify-between">
           <CardTitle>Processed COVID-19 Data</CardTitle>
@@ -636,7 +636,7 @@ export default function ProcessedDataTable() {
           )}
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1 flex flex-col min-h-0 pb-6">
         {/* Toolbar */}
         <div className="flex items-center justify-between mb-6 gap-4">
           <div className="flex items-center gap-3 flex-1">
@@ -807,81 +807,79 @@ export default function ProcessedDataTable() {
           </div>
         </div>
 
-        {/* Table Container with Horizontal Scroll */}
-        <div className="rounded-md border">
-          <div className="overflow-auto">
-            <div className="min-w-full inline-block align-middle">
-              <Table className="min-w-full">
-                <TableHeader>
-                  {table.getHeaderGroups().map((headerGroup) => (
-                    <TableRow key={headerGroup.id}>
-                      {headerGroup.headers.map((header) => (
-                        <TableHead
-                          key={header.id}
+        {/* Table Container with Internal Scroll */}
+        <div className="rounded-md border flex-1 overflow-auto relative flex flex-col">
+          <div className="min-w-full inline-block align-middle flex-1">
+            <Table className="min-w-full">
+              <TableHeader>
+                {table.getHeaderGroups().map((headerGroup) => (
+                  <TableRow key={headerGroup.id}>
+                    {headerGroup.headers.map((header) => (
+                      <TableHead
+                        key={header.id}
+                        style={{
+                          width: header.getSize(),
+                          minWidth: header.getSize(),
+                        }}
+                        className="sticky top-0 bg-background border-b z-10 p-3 shadow-sm"
+                      >
+                        {header.isPlaceholder
+                          ? null
+                          : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                      </TableHead>
+                    ))}
+                  </TableRow>
+                ))}
+              </TableHeader>
+              <TableBody>
+                {table.getRowModel().rows?.length ? (
+                  table.getRowModel().rows.map((row) => (
+                    <TableRow
+                      key={row.id}
+                      data-state={row.getIsSelected() && "selected"}
+                      className="hover:bg-muted/50"
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <TableCell
+                          key={cell.id}
                           style={{
-                            width: header.getSize(),
-                            minWidth: header.getSize(),
+                            width: cell.column.getSize(),
+                            minWidth: cell.column.getSize(),
                           }}
-                          className="sticky top-0 bg-background border-b p-3"
+                          className="p-3"
                         >
-                          {header.isPlaceholder
-                            ? null
-                            : flexRender(
-                              header.column.columnDef.header,
-                              header.getContext()
-                            )}
-                        </TableHead>
+                          {flexRender(
+                            cell.column.columnDef.cell,
+                            cell.getContext()
+                          )}
+                        </TableCell>
                       ))}
                     </TableRow>
-                  ))}
-                </TableHeader>
-                <TableBody>
-                  {table.getRowModel().rows?.length ? (
-                    table.getRowModel().rows.map((row) => (
-                      <TableRow
-                        key={row.id}
-                        data-state={row.getIsSelected() && "selected"}
-                        className="hover:bg-muted/50"
-                      >
-                        {row.getVisibleCells().map((cell) => (
-                          <TableCell
-                            key={cell.id}
-                            style={{
-                              width: cell.column.getSize(),
-                              minWidth: cell.column.getSize(),
-                            }}
-                            className="p-3"
-                          >
-                            {flexRender(
-                              cell.column.columnDef.cell,
-                              cell.getContext()
-                            )}
-                          </TableCell>
-                        ))}
-                      </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell
-                        colSpan={columns.length}
-                        className="h-24 text-center p-6"
-                        style={{ width: "100%" }}
-                      >
-                        <div className="text-muted-foreground">
-                          No results found. Try adjusting your filters.
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-            </div>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell
+                      colSpan={columns.length}
+                      className="h-24 text-center p-6"
+                      style={{ width: "100%" }}
+                    >
+                      <div className="text-muted-foreground">
+                        No results found. Try adjusting your filters.
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
           </div>
-        </div>
 
-        {/* Pagination */}
-        <div className="mt-6">
-          <DataTablePagination table={table} />
+          {/* Pagination inside scroll container */}
+          <div className="p-4 border-t bg-background">
+            <DataTablePagination table={table} />
+          </div>
         </div>
       </CardContent>
     </Card>

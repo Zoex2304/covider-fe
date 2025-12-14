@@ -45,17 +45,17 @@ export interface ChartMetric {
 // Anomaly Detection (NEW)
 // =======================
 export interface AnomalyItem {
-  ["Country/Region"]: string;
-  Confirmed: number;
-  Deaths: number;
-  Recovered: number;
+  country: string;
+  confirmed: number;
+  deaths: number;
+  recovered: number;
   AnomalyScore: number;
-
-  // allow flexible numeric fields
-  [key: string]: string | number;
+  IsAnomaly: boolean;
 }
 
 export interface AnomalyResponse {
+  status: string;
+  metric: string;
   total_anomalies: number;
   anomalies: AnomalyItem[];
 }
@@ -74,4 +74,21 @@ export interface ClusterItem {
 
 export interface ClusteringResponse {
   clusters: ClusterItem[];
+}
+
+// =======================
+// Resilience Index
+// =======================
+export interface ResilienceItem {
+  country: string;
+  confirmed: number;
+  cfr: number;
+  recoveryrate: number;
+  ResilienceIndex: number;
+}
+
+export interface ResilienceResponse {
+  status: string;
+  top_countries: ResilienceItem[];
+  bottom_countries: ResilienceItem[];
 }

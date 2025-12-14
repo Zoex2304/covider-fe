@@ -37,29 +37,25 @@ export default function InsightContainer({
     searchConfig,
     headerActions,
 }: InsightContainerProps) {
-    // Access Global Generation Store
-    const { jobs, generateImage } = useImageGenerationStore();
-    const job = jobs[pngUrl] || { status: 'idle' };
+    const { jobs, generateImage, markJobAccessed } = useImageGenerationStore();
+
+    // Get job directly from jobs (pure access)
+    const job = jobs[pngUrl] || { status: 'idle' as const, timestamp: 0, lastAccessedAt: 0 };
 
     // Auto-resume processing on mount if stuck in 'processing' (Simulate "Resume")
     useEffect(() => {
         if (job.status === 'processing') {
             // Ideally backend would handle this, but for now we re-trigger to ensure it completes
-            generateImage(pngUrl);
+            generateImage(pngUrl, false, { type: 'chart', title, sourcePage: '/advanced-insights' });
         }
-    }, [job.status, generateImage, pngUrl]); // Check status on mount/update
+    }, [job.status, generateImage, pngUrl, title]);
 
-    // Modal States
     const [isConfigOpen, setIsConfigOpen] = useState(false);
     const [isPngPreviewOpen, setIsPngPreviewOpen] = useState(false);
 
-    // Track if we are in "Generate PNG" mode or just "Settings" mode
     const [isGeneratingPng, setIsGeneratingPng] = useState(false); // Used for "Generate Now" inside Config
 
-    // Action Handlers
     const handleGenerateClick = () => {
-        // If config needed, might want to open config first. 
-        // Current flow: Open Config -> User Clicks "Generate Now" -> View Progress
         setIsGeneratingPng(true);
         setIsConfigOpen(true);
     };
@@ -69,17 +65,32 @@ export default function InsightContainer({
     };
 
     const handleViewReportClick = () => {
+        markJobAccessed(pngUrl); // Track access for LRU
         setIsPngPreviewOpen(true);
     };
 
     const handleGenerateNow = () => {
-        // Triggered from Config Modal
-        setIsPngPreviewOpen(true); // Switch to preview/progress view
-        generateImage(pngUrl, true); // Force new generation
+        // Trigger generation
+        generateImage(pngUrl, true, { type: 'chart', title, sourcePage: '/advanced-insights' });
+
+        // Close config modal
+        setIsConfigOpen(false);
+        setIsGeneratingPng(false);
+
+        // Optional: Open preview immediately? 
+        // User requested: "PNG button on the outside will change to a yellow processing condition"
+        // So we don't necessarily need to open the preview, but we can. 
+        // Let's NOT open the preview automatically to let them see the button change, 
+        // UNLESS it's the very first time? 
+        // Actually, existing code: setIsPngPreviewOpen(true); 
+        // Let's keep it closed to show off the "yellow button" as requested, or maybe open it?
+        // User said: "hope is that when creating a PNG, the PNG button on the outside will change to a yellow processing condition"
+        // If we open the modal, they won't see the button.
+        // Let's CLOSE the config and NOT open the preview, letting them see the "Processing" button.
     };
 
     const handleForceRefresh = () => {
-        generateImage(pngUrl, true);
+        generateImage(pngUrl, true, { type: 'chart', title, sourcePage: '/advanced-insights' });
     }
 
     const handleOpenSettings = () => {
@@ -87,62 +98,83 @@ export default function InsightContainer({
         setIsConfigOpen(true);
     };
 
-    // Derived Button State
+    // Listen for OPEN_CHART_MODAL events from notifications
+    useEffect(() => {
+        const handleOpenChartModal = (event: Event) => {
+            const customEvent = event as CustomEvent;
+            const { url } = customEvent.detail || {};
+            // Only open if this is the matching chart
+            if (url === pngUrl && jobs[pngUrl]?.imageData) {
+                setIsPngPreviewOpen(true);
+            }
+        };
+
+        window.addEventListener('OPEN_CHART_MODAL', handleOpenChartModal);
+        return () => window.removeEventListener('OPEN_CHART_MODAL', handleOpenChartModal);
+    }, [pngUrl, jobs]);
+
     const renderActionButton = () => {
-        switch (job.status) {
-            case 'processing':
-                return (
-                    <Button
-                        variant="outline"
-                        onClick={handleViewProgressClick}
-                        className="gap-2 border-amber-500/50 text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/30"
-                        title="View Generation Progress"
-                    >
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        View Progress
-                    </Button>
-                );
-            case 'ready':
-                return (
-                    <Button
-                        variant="outline"
-                        onClick={handleViewReportClick}
-                        className="gap-2 border-green-500/50 text-green-600 hover:text-green-700 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-950/30"
-                        title="View Generated Report"
-                    >
-                        <Eye className="h-4 w-4" />
-                        View Report
-                    </Button>
-                );
-            case 'error':
-                return (
-                    <Button
-                        variant="destructive"
-                        size="icon"
-                        onClick={handleGenerateClick}
-                        title="Retry Generation"
-                    >
-                        <RefreshCw className="h-4 w-4" />
-                    </Button>
-                );
-            default: // idle
-                return (
-                    <Button
-                        variant="outline"
-                        size="icon"
-                        onClick={handleGenerateClick}
-                        title="Generate PNG Report"
-                    >
-                        <ImageIcon className="h-5 w-5" />
-                    </Button>
-                );
+        // Show processing state if job is processing
+        if (job.status === 'processing') {
+            return (
+                <Button
+                    variant="outline"
+                    onClick={handleViewProgressClick}
+                    className="gap-2 border-amber-500/50 text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/30"
+                    title="View Generation Progress"
+                >
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Processing...
+                </Button>
+            );
         }
+
+        // Show ready state ONLY if we have data
+        if (job.status === 'ready' && job.imageData) {
+            return (
+                <Button
+                    variant="outline"
+                    onClick={handleViewReportClick}
+                    className="gap-2 border-green-500/50 text-green-600 hover:text-green-700 hover:bg-green-50 dark:text-green-400 dark:hover:bg-green-950/30"
+                    title="View Generated Report"
+                >
+                    <Eye className="h-4 w-4" />
+                    View Report
+                </Button>
+            );
+        }
+
+        // Error state
+        if (job.status === 'error') {
+            return (
+                <Button
+                    variant="destructive"
+                    size="icon"
+                    onClick={handleGenerateClick}
+                    title="Retry Generation"
+                >
+                    <RefreshCw className="h-4 w-4" />
+                </Button>
+            );
+        }
+
+        // Default / Idle / Ready-but-empty state
+        return (
+            <Button
+                variant="outline"
+                size="icon"
+                onClick={handleGenerateClick}
+                title="Generate PNG Report"
+            >
+                <ImageIcon className="h-5 w-5" />
+            </Button>
+        );
     };
 
     return (
         <div className="flex flex-col h-full w-full space-y-4">
             {/* Chart Card */}
-            <Card className="flex-1 w-full flex flex-col shadow-lg border-2">
+            <Card className="flex-1 w-full flex flex-col shadow-lg border-2 bg-card/30 backdrop-blur-md border-border/40">
                 <CardHeader className="border-b bg-muted/20 pb-4">
                     <div className="flex items-center justify-between">
                         <div>
@@ -266,14 +298,20 @@ export default function InsightContainer({
                 <DialogContent className="max-w-4xl w-full h-[80vh] flex flex-col">
                     <DialogHeader className="flex-shrink-0 flex flex-row items-center justify-between space-y-0">
                         <div>
-                            <DialogTitle>{job.status === 'processing' ? 'Generating Report...' : 'Generated Report'}</DialogTitle>
+                            <DialogTitle>
+                                {job.status === 'processing' ? 'Generating Report...' :
+                                    (job.status === 'ready' && job.imageData) ? 'Generated Report' : 'Report Generation'}
+                            </DialogTitle>
                             <DialogDescription>
                                 {job.status === 'processing'
                                     ? "Your report is being generated in the background."
-                                    : "Static image generated with current parameters."}
+                                    : (job.status === 'ready' && job.imageData)
+                                        ? "Static image generated with current parameters."
+                                        : "No report available."}
                             </DialogDescription>
                         </div>
-                        {job.status !== 'processing' && (
+                        {/* Only show regenerate if we have something or it failed, NOT if it's empty/processing */}
+                        {(job.status === 'ready' && job.imageData) || job.status === 'error' ? (
                             <Button
                                 variant="ghost"
                                 size="sm"
@@ -284,7 +322,7 @@ export default function InsightContainer({
                                 <RefreshCw className="h-4 w-4" />
                                 Regenerate
                             </Button>
-                        )}
+                        ) : null}
                     </DialogHeader>
                     <div className="flex-1 overflow-auto bg-muted/10 rounded-md border flex items-center justify-center p-4 relative">
                         {isPngPreviewOpen && (
@@ -296,7 +334,7 @@ export default function InsightContainer({
                                         <div className="text-center space-y-2">
                                             <p className="font-semibold text-lg animate-pulse">Generating Visualization...</p>
                                             <p className="text-sm text-muted-foreground">This process is running in the background.</p>
-                                            <p className="text-xs text-muted-foreground">You can close this window and check back later.</p>
+                                            <p className="text-xs text-muted-foreground">You can close this window and wait comfortably.</p>
                                         </div>
                                     </div>
                                 )}
@@ -306,7 +344,7 @@ export default function InsightContainer({
                                     <div className="flex flex-col items-center justify-center text-red-500">
                                         <p className="font-bold">Error</p>
                                         <p>{job.error}</p>
-                                        <Button variant="outline" className="mt-4" onClick={() => generateImage(pngUrl, true)}>Retry</Button>
+                                        <Button variant="outline" className="mt-4" onClick={() => generateImage(pngUrl, true, { type: 'chart', title, sourcePage: '/advanced-insights' })}>Retry</Button>
                                     </div>
                                 )}
 
@@ -317,6 +355,33 @@ export default function InsightContainer({
                                         alt={`${title} Report`}
                                         className="max-w-full max-h-full object-contain shadow-md"
                                     />
+                                )}
+
+                                {/* Ready but EMPTY State (The fix for "content is empty, template unknown") */}
+                                {job.status === 'ready' && !job.imageData && (
+                                    <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                                        <div className="bg-muted p-6 rounded-full">
+                                            <ImageIcon className="h-12 w-12 text-muted-foreground" />
+                                        </div>
+                                        <div className="max-w-sm">
+                                            <h3 className="font-semibold text-lg">No Report Generated</h3>
+                                            <p className="text-sm text-muted-foreground mt-1">
+                                                A report hasn't been generated for this configuration yet.
+                                            </p>
+                                        </div>
+                                        <Button onClick={() => generateImage(pngUrl, true, { type: 'chart', title, sourcePage: '/advanced-insights' })} className="gap-2">
+                                            <ImageIcon className="h-4 w-4" /> Generate Report Now
+                                        </Button>
+                                    </div>
+                                )}
+
+                                {/* Fallback for Idle State if Modal is Open (Shouldn't usually happen but good safety) */}
+                                {job.status === 'idle' && (
+                                    <div className="flex flex-col items-center justify-center space-y-4 text-center">
+                                        <Button onClick={() => generateImage(pngUrl, true, { type: 'chart', title, sourcePage: '/advanced-insights' })} className="gap-2">
+                                            <ImageIcon className="h-4 w-4" /> Generate Report
+                                        </Button>
+                                    </div>
                                 )}
                             </>
                         )}

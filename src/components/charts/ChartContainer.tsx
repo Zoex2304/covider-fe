@@ -31,7 +31,7 @@ export default function ChartContainer({
   actions,
 }: ChartContainerProps) {
   return (
-    <Card>
+    <Card className="bg-card/30 backdrop-blur-md border-border/40">
       <CardHeader>
         <div className="flex items-start justify-between">
           <div>

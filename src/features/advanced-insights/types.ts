@@ -324,3 +324,93 @@ export interface PopulationImpactAnalysisResponse {
     survival_rate: number;
   }[];
 }
+
+export interface AdvancedInsightsCountriesListResponse {
+  status: string;
+  total_countries: number;
+  countries: {
+    name: string;
+    description: string;
+  }[];
+}
+
+export interface TargetCountry {
+  name: string;
+  population_2020: number;
+  population_2021: number;
+  population_2024: number;
+  population_base_year: number;
+  population_used_for_matching: number;
+  flag_url: string;
+  alpha2: string;
+  alpha3: string;
+  region: string;
+  subregion: string;
+  observation_date: string;
+  year_filter_applied: string;
+  keywords: string[];
+}
+
+export interface PandemicMetrics {
+  confirmed: number;
+  deaths: number;
+  recovered: number;
+  active: number;
+  cases_per_million: number;
+  deaths_per_million: number;
+  recovery_rate: number;
+  cfr: number;
+}
+
+export interface SimilarCountry {
+  rank: number;
+  country: string;
+  population_2024: number;
+  population_similarity_score: number;
+  population_difference: number;
+  population_difference_pct: number;
+  pandemic_metrics: PandemicMetrics;
+  primary_metric_value: number;
+  flag_url: string;
+}
+
+export interface ComparisonInsights {
+  average: number;
+  median: number;
+  min: number;
+  max: number;
+  std_dev: number;
+  best_performer: {
+    country: string;
+    value: number;
+  };
+  worst_performer: {
+    country: string;
+    value: number;
+  };
+}
+
+export interface SearchParameters {
+  country: string;
+  tolerance_pct: number;
+  population_base_year: number;
+  year_filter: string;
+  primary_metric: string;
+  sort_order: string;
+  top_n: number;
+  include_temporal: boolean;
+  primary_metric_display: string;
+}
+
+export interface SimilarPopulationCountriesResponse {
+  status: string;
+  total_matches: number;
+  population_range: {
+    min: number;
+    max: number;
+  };
+  target_country: TargetCountry;
+  search_parameters: SearchParameters;
+  similar_countries: SimilarCountry[];
+  comparison_insights: ComparisonInsights;
+}

@@ -1,5 +1,5 @@
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 
 export function AppToaster() {
-  return <Toaster richColors closeButton />;
+  return <Toaster closeButton />;
 }

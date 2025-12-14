@@ -32,23 +32,26 @@ export default function StatsSummary({ metrics }: StatsSummaryProps) {
       value: formatNumber(metrics.total_active),
       icon: Activity,
       color: "text-orange-500",
+      bgColor: "bg-orange-500/10",
     },
     {
       label: "Case Fatality Rate",
       value: formatPercentage(metrics.global_cfr),
       icon: TrendingUp,
       color: "text-red-500",
+      bgColor: "bg-red-500/10",
     },
     {
       label: "Recovery Rate",
       value: formatPercentage(metrics.global_recovery_rate),
       icon: Heart,
       color: "text-green-500",
+      bgColor: "bg-green-500/10",
     },
   ];
 
   return (
-    <Card>
+    <Card className="bg-card/30 backdrop-blur-md border-border/40">
       <CardHeader>
         <CardTitle>Global Statistics</CardTitle>
         <CardDescription>
@@ -57,14 +60,14 @@ export default function StatsSummary({ metrics }: StatsSummaryProps) {
       </CardHeader>
       <CardContent className="space-y-4">
         {stats.map((stat, index) => (
-          <div key={index} className="flex items-center justify-between">
+          <div key={index} className="flex items-center justify-between pb-4 border-b last:border-0 last:pb-0">
             <div className="flex items-center space-x-3">
-              <div className={cn("rounded-full p-2 bg-muted", stat.color)}>
-                <stat.icon className="h-4 w-4" />
+              <div className={cn("rounded-xl p-3", stat.bgColor)}>
+                <stat.icon className={cn("h-5 w-5", stat.color)} />
               </div>
               <span className="text-sm font-medium">{stat.label}</span>
             </div>
-            <Badge variant="secondary" className="text-base font-semibold">
+            <Badge variant="secondary" className="text-base font-semibold px-3 py-1">
               {stat.value}
             </Badge>
           </div>

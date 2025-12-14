@@ -20,6 +20,7 @@ import InsightContainer from './InsightContainer';
 import { API_ENDPOINTS } from '@/services/api/endpoints';
 import { ChartSkeleton } from './ChartSkeleton';
 import type { TopNState } from '../types/feature-states.types';
+import { THEME_COLORS } from "@/config/theme";
 
 type ScatterDataPoint = {
     country: string;

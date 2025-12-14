@@ -79,15 +79,15 @@ export default function AnomaliesChart() {
 
           <div className="grid gap-3">
             {data.anomalies.map((anomaly: AnomalyItem, index: number) => (
-              <Card key={index}>
+              <Card key={index} className="bg-card/30 backdrop-blur-md border-border/40">
                 <CardContent className="pt-6">
                   <div className="flex items-center justify-between">
                     <div>
                       <p className="font-semibold">
-                        {anomaly["Country/Region"]}
+                        {anomaly.country}
                       </p>
                       <p className="text-sm text-muted-foreground">
-                        {metric}: {anomaly[metric].toLocaleString()}
+                        {metric}: {anomaly[metric.toLowerCase() as 'confirmed' | 'deaths' | 'recovered'] != null ? anomaly[metric.toLowerCase() as 'confirmed' | 'deaths' | 'recovered'].toLocaleString() : 'N/A'}
                       </p>
                     </div>
 

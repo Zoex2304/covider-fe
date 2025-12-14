@@ -15,8 +15,6 @@ export function useDataSource(fileType: DataSourceType, fileId: string) {
   return useQuery({
     queryKey: QUERY_KEYS.dataSource(fileType, fileId),
     queryFn: () => dataSourceService.fetchDataSource(fileType, fileId),
-    staleTime: 5 * 60 * 1000,
-    refetchOnWindowFocus: false,
-    retry: 1,
+    // Uses global cache settings: 1-hour staleTime, 1-hour gcTime
   });
 }

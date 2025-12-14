@@ -149,7 +149,7 @@ export default function CountryDetailModal({
 
             {/* Summary Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <Card className="relative overflow-hidden">
+              <Card className="relative overflow-hidden rounded-xl border border-border/40 bg-gradient-to-br from-card/40 to-card/20 backdrop-blur-md shadow-md transition-all hover:scale-105 hover:shadow-lg hover:border-blue-500/30">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                     <Users className="h-4 w-4" />
@@ -163,7 +163,7 @@ export default function CountryDetailModal({
                 </CardContent>
               </Card>
 
-              <Card className="relative overflow-hidden">
+              <Card className="relative overflow-hidden rounded-xl border border-border/40 bg-gradient-to-br from-card/40 to-card/20 backdrop-blur-md shadow-md transition-all hover:scale-105 hover:shadow-lg hover:border-red-500/30">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                     <TrendingDown className="h-4 w-4" />
@@ -182,7 +182,7 @@ export default function CountryDetailModal({
                 </CardContent>
               </Card>
 
-              <Card className="relative overflow-hidden">
+              <Card className="relative overflow-hidden rounded-xl border border-border/40 bg-gradient-to-br from-card/40 to-card/20 backdrop-blur-md shadow-md transition-all hover:scale-105 hover:shadow-lg hover:border-green-500/30">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                     <TrendingUp className="h-4 w-4" />
@@ -201,7 +201,7 @@ export default function CountryDetailModal({
                 </CardContent>
               </Card>
 
-              <Card className="relative overflow-hidden">
+              <Card className="relative overflow-hidden rounded-xl border border-border/40 bg-gradient-to-br from-card/40 to-card/20 backdrop-blur-md shadow-md transition-all hover:scale-105 hover:shadow-lg hover:border-orange-500/30">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                     <Activity className="h-4 w-4" />
@@ -220,7 +220,7 @@ export default function CountryDetailModal({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Population Card */}
               {countryData.population_2024 && (
-                <Card>
+                <Card className="rounded-xl border border-border/40 bg-gradient-to-br from-card/40 to-card/20 backdrop-blur-md shadow-md">
                   <CardHeader className="pb-3">
                     <CardTitle className="text-sm font-medium flex items-center gap-2">
                       <Users className="h-4 w-4" />
@@ -255,7 +255,7 @@ export default function CountryDetailModal({
               )}
 
               {/* Metadata Card */}
-              <Card>
+              <Card className="rounded-xl border border-border/40 bg-gradient-to-br from-card/40 to-card/20 backdrop-blur-md shadow-md">
                 <CardHeader className="pb-3">
                   <CardTitle className="text-sm font-medium flex items-center gap-2">
                     <Calendar className="h-4 w-4" />
@@ -300,7 +300,7 @@ export default function CountryDetailModal({
               </TabsList>
 
               <TabsContent value="timeline" className="mt-4">
-                <Card>
+                <Card className="rounded-xl border border-border/40 bg-gradient-to-br from-card/40 to-card/20 backdrop-blur-md shadow-md">
                   <CardHeader>
                     <CardTitle>Cases Over Time</CardTitle>
                   </CardHeader>
@@ -370,7 +370,7 @@ export default function CountryDetailModal({
               </TabsContent>
 
               <TabsContent value="comparison" className="mt-4">
-                <Card>
+                <Card className="rounded-xl border border-border/40 bg-gradient-to-br from-card/40 to-card/20 backdrop-blur-md shadow-md">
                   <CardHeader>
                     <CardTitle>Case Distribution</CardTitle>
                   </CardHeader>

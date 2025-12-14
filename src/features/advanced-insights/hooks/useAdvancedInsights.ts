@@ -14,7 +14,9 @@ import type {
     HealthcareSystemPerformanceResponse,
     RecoverySpeedRankingResponse,
     RecoveryVsHealthcareResponse,
-    PopulationImpactAnalysisResponse
+    PopulationImpactAnalysisResponse,
+    AdvancedInsightsCountriesListResponse,
+    SimilarPopulationCountriesResponse
 } from '../types';
 
 export function useAdvancedInsights() {
@@ -169,6 +171,44 @@ export function useAdvancedInsights() {
         },
     });
 
+    const useAdvancedInsightsCountriesList = () => useQuery({
+        queryKey: ['advanced-insights-countries-list'],
+        queryFn: async () => {
+            const { data } = await apiClient.get<AdvancedInsightsCountriesListResponse>(API_ENDPOINTS.ADVANCED_INSIGHTS_COUNTRIES_LIST);
+            return data;
+        },
+    });
+
+    const useSimilarPopulationCountries = (params: {
+        country: string;
+        tolerance_pct?: number;
+        population_base_year?: number;
+        year_filter?: string;
+        primary_metric?: string;
+        sort_order?: string;
+        top_n?: number;
+        include_temporal?: boolean;
+    }) => useQuery({
+        queryKey: ['similar-population-countries', params],
+        queryFn: async () => {
+            const queryParams: Record<string, string> = {
+                country: params.country,
+                ...(params.tolerance_pct && { tolerance_pct: params.tolerance_pct.toString() }),
+                ...(params.population_base_year && { population_base_year: params.population_base_year.toString() }),
+                ...(params.year_filter && { year_filter: params.year_filter }),
+                ...(params.primary_metric && { primary_metric: params.primary_metric }),
+                ...(params.sort_order && { sort_order: params.sort_order }),
+                ...(params.top_n && { top_n: params.top_n.toString() }),
+                ...(params.include_temporal !== undefined && { include_temporal: params.include_temporal.toString() }),
+            };
+            const { data } = await apiClient.get<SimilarPopulationCountriesResponse>(
+                API_ENDPOINTS.VISUALIZATION_WITH_PARAMS(API_ENDPOINTS.SIMILAR_POPULATION_COUNTRIES, queryParams)
+            );
+            return data;
+        },
+        enabled: !!params.country,
+    });
+
     return {
         useHealthcareCollapse,
         useDoublingTimeEvolution,
@@ -182,6 +222,8 @@ export function useAdvancedInsights() {
         useRecoverySpeedRanking,
         useRecoveryVsHealthcare,
         usePopulationImpactAnalysis,
+        useAdvancedInsightsCountriesList,
+        useSimilarPopulationCountries,
         cfrPopulationBubble: useCfrPopulationBubble,
     };
 }

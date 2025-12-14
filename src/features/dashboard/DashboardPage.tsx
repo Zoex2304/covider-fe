@@ -11,6 +11,8 @@ import ErrorAlert from "@/components/feedback/ErrorAlert";
 import KPICard from "./components/KPICard";
 import StatsSummary from "./components/StatsSummary";
 import TopCountriesTable from "./components/TopCountriesTable";
+import GlobalTrendChart from "./components/GlobalTrendChart";
+import ResilienceChart from "../advanced-analytics/components/ResilienceChart";
 import { RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -53,7 +55,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       <PageHeader
         title="Dashboard"
         description="Real-time COVID-19 global statistics and insights"
@@ -73,13 +75,16 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Statistics Summary */}
+      {/* Chart and Table Section */}
       {summary && (
         <div className="grid gap-4 lg:grid-cols-2">
-          <StatsSummary metrics={summary.global_metrics} />
+          <GlobalTrendChart />
           <TopCountriesTable countries={summary.top_countries} />
         </div>
       )}
+
+      {/* Resilience Analysis */}
+      <ResilienceChart />
     </div>
   );
 }

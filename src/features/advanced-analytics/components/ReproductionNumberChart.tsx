@@ -63,12 +63,12 @@ export default function ReproductionNumberChart() {
           <div className="grid grid-cols-2 gap-4 p-4 bg-muted rounded-lg">
             <div>
               <p className="text-sm text-muted-foreground">Current Rt</p>
-              <p className="text-2xl font-bold">{data.current_rt.toFixed(2)}</p>
+              <p className="text-2xl font-bold">{data.current_rt != null ? data.current_rt.toFixed(2) : 'N/A'}</p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Status</p>
-              <Badge variant={data.current_rt > 1 ? "destructive" : "default"}>
-                {data.status_text}
+              <Badge variant={data.current_rt != null && data.current_rt > 1 ? "destructive" : "default"}>
+                {data.status_text || 'Unknown'}
               </Badge>
             </div>
           </div>
